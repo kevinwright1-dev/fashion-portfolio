@@ -9,192 +9,335 @@
     <script src="config.js"></script>
     <script src="session.js"></script>
     <style>
-
-
-        /* ---------- Header ---------- */
-        .inspo-section-head {
+        /* ---------- layout ---------- */
+        .inspo-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
             display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .inspo-head {
+            display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
-            align-items: end;
-            gap: 1rem;
-            margin-bottom: 1.25rem;
+            align-items: flex-end;
+            gap: 16px;
         }
-
-        .inspo-section-head h2 {
-            margin: 0.3rem 0 0;
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            font-weight: 400;
-        }
-
-        #inspo-form {
-            display: block;
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto 2rem;
-        }
-
-        #inspo-form label {
-            display: block;
-            margin-bottom: 0.3rem;
-            color: #666;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-size: 0.75rem;
-        }
-
-        .inspo-form-actions {
-            display: flex;
-            gap: 0.75rem;
-            margin-top: 0.25rem;
-        }
-
-        /* ---------- Masonry grid ---------- */
-        .inspo-grid {
-            column-width: 200px;
-            column-gap: 1rem;
-        }
-
-        /* loading / empty / error messages span every column */
-        .inspo-grid > .inspo-note {
-            column-span: all;
-        }
-
-        /* ---------- Cards ---------- */
-        .inspo-card {
-            display: block;
-            margin: 0 0 1rem;
-            break-inside: avoid;
+        .inspo-head h2 { margin: 0; }
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
             overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+        .small-label { font-size: 11px; letter-spacing: 2px; color: #999; text-transform: uppercase; }
+        .muted { color: #999; font-size: 13px; }
+        p { white-space: normal; }
+
+        /* ---------- buttons (site look) ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            box-sizing: border-box;
+            padding: 0 24px;
+            background: #000;
+            color: #fff;
+            border: 1px solid #fff;
+            font-family: inherit;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: lowercase;
+            text-decoration: none;
+            white-space: nowrap;
             cursor: pointer;
-            background: rgba(17, 17, 17, 0.96);
-            border: 1px solid #222;
-            transition: border-color 0.2s ease;
         }
-
-        .inspo-card:hover {
-            border-color: #3a3a3a;
+        .btn:hover { background: #222; color: #fff; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-sm { min-height: 36px; padding: 0 14px; font-size: 12px; }
+        .btn-danger { border-color: #e05555; color: #ff8a8a; }
+        .btn-danger:hover { background: #2a1010; color: #ff8a8a; }
+        .tag-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 36px;
+            box-sizing: border-box;
+            padding: 0 16px;
+            background: #000;
+            color: #fff;
+            border: 1px solid #fff;
+            font-family: inherit;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: lowercase;
+            text-decoration: none;
+            cursor: pointer;
         }
-
-        .inspo-card:focus-visible {
-            border-color: #3a3a3a;
-            outline: 1px solid #666;
-            outline-offset: 2px;
+        .tag-btn:hover { background: #222; color: #fff; }
+        .text-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 0 4px;
+            background: transparent;
+            border: 0;
+            color: #bbb;
+            font-family: inherit;
+            font-size: 13px;
+            letter-spacing: 0;
+            text-transform: none;
+            text-decoration: none;
+            cursor: pointer;
         }
+        .text-btn:hover { background: transparent; color: #fff; }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 40px;
+            align-self: flex-start;
+            color: #bbb;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .back-link:hover { color: #fff; }
+        .profile-name-link { color: #ccc; }
 
-        .inspo-card img {
-            display: block;
+        /* ---------- form bits ---------- */
+        .field-label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin: 0;
+            font-size: 12px;
+            color: #bbb;
+        }
+        .field {
+            box-sizing: border-box;
             width: 100%;
-            height: auto;
-            filter: grayscale(12%);
+            margin: 0;
+            padding: 10px 12px;
+            font-size: 14px;
         }
-
-        .inspo-card-body {
-            padding: 0.75rem;
-            display: grid;
-            gap: 0.4rem;
+        .field::placeholder { color: #8a8a8a; }
+        .field:focus-visible { outline: 1px solid #888; border-color: #888; }
+        textarea.field { resize: vertical; min-height: 80px; }
+        /* dropdowns draw their own arrow so the space is even on both sides */
+        .select {
+            box-sizing: border-box;
+            width: auto;
+            height: 44px;
+            margin: 0;
+            padding: 0 40px 0 16px;
+            font-size: 13px;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 16px center;
         }
+        .select.full { width: 100%; }
+        .check-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+            margin: 0;
+            font-size: 13px;
+            color: #ddd;
+            cursor: pointer;
+        }
+        .check-label input { width: 18px; height: 18px; margin: 0; accent-color: #fff; }
+        .form-msg { margin: 0; font-size: 13px; }
+        .form-msg:empty { display: none; }
+        .form-msg.error { color: #ff7a7a; }
+        .notice { margin: 0; padding: 12px 16px; border: 1px solid #333; color: #ddd; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .notice[hidden] { display: none; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+        .form-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+        .panel {
+            border: 1px solid #333;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-sizing: border-box;
+            width: 100%;
+        }
+        .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .composer { max-width: 640px; align-self: center; }
+        .board-form { max-width: 560px; }
+        .confirm { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #5a2222; }
+        .confirm span { font-size: 13px; color: #ffb3b3; }
 
-        .inspo-card-header {
+        /* post form: photo + tags */
+        .drop {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 140px;
+            border: 1px dashed #444;
+            color: #aaa;
+            font-size: 13px;
+            text-align: center;
+        }
+        .photo-picked { display: flex; gap: 16px; align-items: center; border: 1px solid #333; padding: 12px; }
+        .photo-picked img { width: 72px; height: 96px; object-fit: cover; background: #222; }
+        .photo-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; overflow-wrap: anywhere; }
+        .tag-row { display: flex; gap: 8px; }
+        .tag-row .field { flex: 1; min-width: 0; }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag-list:empty { display: none; }
+
+        /* ---------- search + sort ---------- */
+        .toolbar {
+            border: 1px solid #222;
+            padding: 20px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+        }
+        .search-field {
+            flex: 1 1 260px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            border-bottom: 1px solid #333;
+        }
+        .search-field:focus-within { border-bottom-color: #fff; }
+        .search-field input {
+            flex: 1;
+            min-width: 0;
+            width: auto;
+            height: 44px;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            font-size: 15px;
+            outline: none;
+        }
+        .search-field input::placeholder { color: #8a8a8a; }
+        .sort-field { display: flex; align-items: center; gap: 10px; margin: 0; }
+
+        /* ---------- pin grid (round-robin columns so order reads across) ---------- */
+        .masonry { display: flex; gap: 16px; align-items: flex-start; }
+        .masonry-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+        .pin { background: #111; border: 1px solid #222; }
+        .pin:hover, .pin:focus-within { border-color: #3a3a3a; }
+        .pin-media { position: relative; }
+        .pin-open { display: block; background: #1a1a1a; }
+        .pin-open:focus-visible { outline: 1px solid #888; outline-offset: -1px; }
+        .pin-open img { display: block; width: 100%; height: auto; }
+        .pin-action { position: absolute; top: 10px; right: 10px; opacity: 0; transition: opacity 0.15s ease; }
+        .pin:hover .pin-action, .pin:focus-within .pin-action, .pin-action.is-on { opacity: 1; }
+        @media (hover: none) { .pin-action { opacity: 1; } }
+        .pin-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+        .pin-title { color: #fff; text-decoration: none; font-size: 14px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+        .pin-title:hover { color: #fff; }
+        .pin-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #8f8f8f; }
+
+        /* save menu inside a card */
+        .save-menu { border-top: 1px solid #222; background: #0d0d0d; display: flex; flex-direction: column; }
+        .save-menu .small-label { padding: 10px 10px 6px; }
+        .board-pick {
             display: flex;
             justify-content: space-between;
-            align-items: start;
-            gap: 0.75rem;
-        }
-
-        .inspo-card h3 {
-            margin: 0;
-            font-size: 0.95rem;
-        }
-
-        .inspo-card-cta {
-            color: #666;
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .inspo-note {
-            margin: 0;
-            color: #bcbcbc;
-            font-size: 0.85rem;
-        }
-
-        /* ---------- Shared label style (modal) ---------- */
-        .section-label,
-        .meta-label {
-            color: #666;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-size: 0.75rem;
-        }
-
-        .meta-label {
-            display: block;
-        }
-
-        /* ---------- Modal ---------- */
-        .inspo-modal-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
-            min-height: 0;
-        }
-
-        .inspo-modal-media {
-            background: #050505;
-        }
-
-        .inspo-modal-media img {
-            display: block;
+            align-items: center;
+            gap: 8px;
             width: 100%;
-            height: auto;
-            max-height: 75vh;
-            object-fit: contain;
+            min-height: 40px;
+            padding: 0 10px;
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid #1e1e1e;
+            color: #ddd;
+            font-family: inherit;
+            font-size: 13px;
+            letter-spacing: 0;
+            text-transform: none;
+            text-align: left;
+            cursor: pointer;
         }
+        .board-pick:hover { background: #1a1a1a; color: #fff; }
+        .board-pick:disabled { opacity: 0.5; }
+        .board-pick-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .board-pick-meta { display: inline-flex; align-items: center; gap: 6px; color: #999; font-size: 11px; flex-shrink: 0; }
+        .menu-new { display: flex; gap: 8px; padding: 10px; }
+        .menu-new .field { flex: 1; min-width: 0; padding: 8px 10px; font-size: 13px; }
+        .menu-msg { padding: 0 10px 10px; }
+        .menu-logged-out { padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #ccc; }
+        .menu-logged-out .btn { align-self: flex-start; }
 
-        .inspo-modal-copy {
-            padding: 1.25rem;
-            display: grid;
-            align-content: start;
-            gap: 1rem;
-        }
-
-        .inspo-modal-copy h3 {
+        .list-msg {
             margin: 0;
-            font-size: clamp(1.3rem, 2.2vw, 1.8rem);
-            letter-spacing: 2px;
+            padding: 48px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            color: #9a9a9a;
+            font-size: 14px;
+            text-align: center;
+            border: 1px solid #222;
         }
+        .list-msg[hidden] { display: none; }
+        .load-more { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; }
+        .load-more .btn { padding: 0 40px; }
+        .counter { font-size: 12px; color: #8f8f8f; }
 
-        .inspo-modal-caption {
-            display: grid;
-            gap: 0.4rem;
-            padding: 1rem 0;
-            border-top: 1px solid #222;
-            border-bottom: 1px solid #222;
-        }
+        /* ---------- one pin ---------- */
+        .pin-detail { position: relative; background: #111; border: 1px solid #333; display: flex; flex-wrap: wrap; }
+        .pin-detail-exit { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: #fff; text-decoration: none; font-size: 13px; }
+        .pin-detail-media { flex: 1 1 480px; min-width: 0; background: #050505; display: flex; align-items: center; justify-content: center; }
+        .pin-detail-media img { display: block; max-width: 100%; max-height: 80vh; height: auto; object-fit: contain; }
+        .pin-detail-copy { flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: 56px 28px 28px; display: flex; flex-direction: column; gap: 20px; }
+        .pin-detail-copy h1 { margin: 0; text-align: left; font-size: 26px; font-weight: 400; letter-spacing: 1px; line-height: 1.3; overflow-wrap: anywhere; }
+        .pin-save-box { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; border-top: 1px solid #222; border-bottom: 1px solid #222; }
+        .pin-save-row { display: flex; gap: 10px; }
+        .pin-save-row .select, .pin-save-row .field { flex: 1; min-width: 0; width: auto; }
+        .pin-desc { margin: 0; color: #d0d0d0; font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .info-block { display: flex; flex-direction: column; gap: 6px; }
+        .source-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: #ccc; text-decoration: none; font-size: 14px; }
+        .source-link:hover { color: #fff; }
+        .pin-foot { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+        .section-title { margin: 0; font-size: 14px; }
 
-        .inspo-modal-caption span:not(.meta-label) {
-            color: #fff;
-            font-size: 1.1rem;
-        }
+        /* ---------- boards ---------- */
+        .board-summary { display: flex; gap: 16px; }
+        .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 32px 24px; }
+        .board-card { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #fff; }
+        .board-card:hover { color: #fff; }
+        .board-card:hover .cover { border-color: #555; }
+        .board-card:focus-visible { outline: 1px solid #888; outline-offset: 4px; }
+        .cover { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; height: 220px; border: 1px solid #222; background: #0a0a0a; }
+        .cover > div { background: #1a1a1a center / cover no-repeat; }
+        .cover > div:first-child { grid-row: 1 / span 2; }
+        .board-card-info { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .board-card-name { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+        .board-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid #222; }
+        .board-top h1 { margin: 0; text-align: left; font-size: 28px; font-weight: 400; letter-spacing: 2px; overflow-wrap: anywhere; }
+        .board-top-copy { display: flex; flex-direction: column; gap: 6px; max-width: 640px; min-width: 0; }
+        .board-byline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #999; }
 
-        .inspo-modal-note {
-            margin: 0;
-            color: #d0d0d0;
-            font-size: 1rem;
-            line-height: 1.8;
-        }
-
-        /* ---------- Mobile ---------- */
-        @media (max-width: 900px) {
-            .inspo-modal-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .inspo-modal-media img {
-                max-height: 50vh;
-            }
+        @media (max-width: 760px) {
+            .toolbar, .panel { padding: 16px; }
+            .masonry, .masonry-col { gap: 10px; }
+            .pin-body { padding: 8px 10px 10px; }
+            .pin-title { font-size: 12px; }
+            .pin-meta { font-size: 11px; }
+            .pin-detail-copy { padding: 56px 16px 20px; }
         }
     </style>
 </head>
@@ -210,223 +353,755 @@
     </nav>
 
     <main>
-        <div class="inspo-section-head">
-            <h2>Inspo Board</h2>
-            <button id="add-inspo-btn" aria-expanded="false" aria-controls="inspo-form">Add Inspo</button>
-        </div>
+        <!-- Feed (inspo.html) -->
+        <div id="feed-view" class="inspo-wrap" hidden>
+            <div class="inspo-head">
+                <h2>inspo</h2>
+                <div class="btn-row">
+                    <a href="inspo.html?view=boards" id="your-boards" class="btn" data-nav hidden>your boards</a>
+                    <button type="button" id="open-composer" class="btn" aria-expanded="false" aria-controls="composer">post inspo</button>
+                </div>
+            </div>
 
-        <div id="inspo-form" style="display: none;">
-            <label for="inspo-title">Title</label>
-            <input type="text" id="inspo-title" class="form-control" maxlength="150">
+            <p id="feed-notice" class="notice" role="status" hidden></p>
 
-            <label for="inspo-image">Image (PNG, JPG, GIF or WebP, max 5 MB)</label>
-            <input type="file" id="inspo-image" class="form-control" accept="image/png, image/jpeg, image/gif, image/webp">
+            <section id="composer" class="panel composer" aria-label="Post inspo" hidden>
+                <div class="panel-top">
+                    <span class="small-label">new inspo</span>
+                    <button type="button" id="exit-composer" class="text-btn">exit</button>
+                </div>
+                <p id="anon-note" class="muted" style="margin: 0;" hidden>you're posting as anon. <a href="auth.html?redirect=inspo.html" class="profile-name-link">log in</a> to put your name on it and save to boards.</p>
 
-            <label for="inspo-desc">Description</label>
-            <textarea id="inspo-desc" class="form-control" maxlength="200"></textarea>
+                <input type="file" id="photo-input" class="visually-hidden" accept="image/png, image/jpeg, image/gif, image/webp" tabindex="-1" aria-hidden="true">
+                <div id="photo-drop" class="drop">
+                    <span>png, jpg, gif or webp / max 5 mb</span>
+                    <button type="button" id="choose-photo" class="btn btn-sm">choose photo</button>
+                </div>
+                <div id="photo-picked" class="photo-picked" hidden>
+                    <img id="photo-preview" alt="">
+                    <div class="photo-info">
+                        <span id="photo-name"></span>
+                        <span id="photo-size" class="muted" style="font-size: 12px;"></span>
+                    </div>
+                    <button type="button" id="remove-photo" class="text-btn">remove</button>
+                </div>
 
-            <p id="inspo-status" class="inspo-note" role="status"></p>
+                <label class="field-label">
+                    title
+                    <input type="text" id="post-title" class="field" maxlength="150" placeholder="what is it?">
+                </label>
+                <label class="field-label">
+                    description (optional)
+                    <textarea id="post-desc" class="field" maxlength="200" rows="3" placeholder="why you like it"></textarea>
+                </label>
+                <label class="field-label">
+                    source link (optional)
+                    <input type="url" id="post-source" class="field" maxlength="500" placeholder="instagram, pinterest, tumblr...">
+                </label>
+                <div class="field-label">
+                    <label for="tag-input">tags (optional)</label>
+                    <div class="tag-row">
+                        <input type="text" id="tag-input" class="field" maxlength="30" placeholder="type a tag, press enter">
+                        <button type="button" id="add-tag" class="btn">add</button>
+                    </div>
+                    <span class="counter">up to 10 / e.g. y2k, archive, thrifted</span>
+                    <div id="tag-list" class="tag-list"></div>
+                </div>
+                <label id="post-board-wrap" class="field-label" hidden>
+                    save to board (optional)
+                    <select id="post-board" class="select full"></select>
+                </label>
 
-            <div class="inspo-form-actions">
-                <button id="submit-inspo-btn">submit</button>
-                <button id="cancel-inspo-btn">cancel</button>
+                <div class="form-foot">
+                    <p id="post-error" class="form-msg error" role="alert"></p>
+                    <div class="btn-row" style="margin-left: auto;">
+                        <button type="button" id="cancel-post" class="btn">cancel</button>
+                        <button type="button" id="submit-post" class="btn">post</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="toolbar" aria-label="Search and sort inspo">
+                <label class="search-field">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+                    <span class="visually-hidden">Search inspo</span>
+                    <input type="search" id="feed-search" placeholder="search inspo or tags">
+                </label>
+                <label class="sort-field">
+                    <span class="small-label">sort</span>
+                    <select id="feed-sort" class="select">
+                        <option value="new">new</option>
+                        <option value="top">top</option>
+                        <option value="old">old</option>
+                    </select>
+                </label>
+            </section>
+
+            <div id="feed-grid" class="masonry"></div>
+            <div id="feed-msg" class="list-msg" hidden>
+                <span id="feed-msg-text"></span>
+                <button type="button" id="clear-search" class="btn" hidden>clear search</button>
+            </div>
+            <div class="load-more">
+                <button type="button" id="load-more" class="btn" hidden>load more</button>
+                <span id="feed-shown" class="counter"></span>
             </div>
         </div>
 
-        <div class="inspo-grid" id="inspo-grid">
-            <!-- Inspo cards will be dynamically inserted here -->
+        <!-- One pin (inspo.html?pin=<id>) -->
+        <div id="pin-view" class="inspo-wrap" hidden>
+            <div id="pin-msg" class="list-msg" hidden></div>
+            <section id="pin-detail" class="pin-detail" hidden></section>
+            <section id="more-like" class="inspo-wrap" style="width: 100%;" hidden>
+                <h2 class="section-title">more like this</h2>
+                <div id="more-grid" class="masonry"></div>
+            </section>
         </div>
 
-        <div id="inspo-modal" class="modal" style="display: none;">
-            <div class="modal-backdrop"></div>
-            <div class="modal-content" role="dialog" aria-modal="true" aria-label="Inspiration detail">
-                <button class="modal-close" id="close-inspo-modal-btn" aria-label="Close inspiration detail">exit</button>
-                <div id="inspo-modal-body"></div>
+        <!-- Your boards (inspo.html?view=boards) -->
+        <div id="boards-view" class="inspo-wrap" hidden>
+            <a href="inspo.html" class="back-link" data-nav>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                inspo
+            </a>
+            <div class="inspo-head">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <h2>your boards</h2>
+                    <span class="board-summary muted"><span id="boards-count"></span><span id="saved-count"></span></span>
+                </div>
+                <button type="button" id="open-board-form" class="btn" aria-expanded="false" aria-controls="board-form">new board</button>
             </div>
+
+            <section id="board-form" class="panel board-form" aria-label="New board" hidden>
+                <span class="small-label">new board</span>
+                <label class="field-label">
+                    name
+                    <input type="text" id="board-name" class="field" maxlength="60" placeholder="e.g. summer, cop list, archive">
+                </label>
+                <label class="field-label">
+                    description (optional)
+                    <input type="text" id="board-desc" class="field" maxlength="160" placeholder="what goes on this board">
+                </label>
+                <label class="check-label">
+                    <input type="checkbox" id="board-private">
+                    private (only you can see it)
+                </label>
+                <div class="form-foot">
+                    <p id="board-error" class="form-msg error" role="alert"></p>
+                    <div class="btn-row" style="margin-left: auto;">
+                        <button type="button" id="cancel-board" class="btn">cancel</button>
+                        <button type="button" id="create-board" class="btn">create</button>
+                    </div>
+                </div>
+            </section>
+
+            <div id="boards-msg" class="list-msg" hidden></div>
+            <div id="board-grid" class="board-grid"></div>
+        </div>
+
+        <!-- One board (inspo.html?board=<id>, or ?board=all for everything you saved) -->
+        <div id="board-view" class="inspo-wrap" hidden>
+            <a href="inspo.html?view=boards" id="board-back" class="back-link" data-nav>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                <span id="board-back-text">your boards</span>
+            </a>
+            <div id="board-head"></div>
+            <p id="board-notice" class="notice" role="status" hidden></p>
+            <div id="board-msg" class="list-msg" hidden></div>
+            <div id="board-pins" class="masonry"></div>
         </div>
     </main>
 
     <script>
-        const inspoGrid = document.getElementById('inspo-grid');
-        const inspoModal = document.getElementById('inspo-modal');
-        const inspoModalBody = document.getElementById('inspo-modal-body');
-        const closeModalBtn = document.getElementById('close-inspo-modal-btn');
-        const addBtn = document.getElementById('add-inspo-btn');
-        const inspoForm = document.getElementById('inspo-form');
-        const submitBtn = document.getElementById('submit-inspo-btn');
-        const cancelBtn = document.getElementById('cancel-inspo-btn');
-        const statusEl = document.getElementById('inspo-status');
-
-        const inspoEntries = new Map();
-        let lastFocusedCard = null;
-
+        const PAGE_SIZE = 24;
         const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
-        const EXT_BY_TYPE = {
-            'image/png': 'png',
-            'image/jpeg': 'jpg',
-            'image/gif': 'gif',
-            'image/webp': 'webp'
-        };
+        const MAX_TAGS = 10;
+        const EXT_BY_TYPE = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
+        const $ = (id) => document.getElementById(id);
+        const views = ['feed-view', 'pin-view', 'boards-view', 'board-view'];
 
-        // ---------- Grid ----------
-        function showGridMessage(text) {
-            inspoGrid.replaceChildren();
-            const msg = document.createElement('p');
-            msg.className = 'inspo-note';
-            msg.textContent = text;
-            inspoGrid.appendChild(msg);
+        // ---------- small helpers ----------
+
+        // Builds an element. Strings become text (never HTML), so user text is safe.
+        function h(tag, props = {}, ...children) {
+            const el = document.createElement(tag);
+            for (const [key, value] of Object.entries(props)) {
+                if (value == null || value === false) continue;
+                if (key === 'class') el.className = value;
+                else if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+                else el.setAttribute(key, value === true ? '' : value);
+            }
+            el.append(...children.filter((c) => c != null && c !== false));
+            return el;
         }
 
-        function createInspoCard(entry) {
-            const card = document.createElement('article');
-            card.className = 'inspo-card';
-            card.tabIndex = 0;
-            card.dataset.id = entry.id;
-            card.setAttribute('role', 'button');
-            card.setAttribute('aria-label', `Open ${entry.title}`);
-
-            const img = document.createElement('img');
-            img.alt = entry.title;
-            img.loading = 'lazy';
-            // Saved dimensions let the browser reserve space before the image loads
-            if (entry.width && entry.height) {
-                img.width = entry.width;
-                img.height = entry.height;
+        // Fixed icons only (never user text), so building them from markup is safe.
+        const ICONS = {
+            check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+            lock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+            lockBig: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+            x: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+            out: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+            link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></svg>'
+        };
+        function icon(name, label) {
+            const t = document.createElement('template');
+            t.innerHTML = ICONS[name];
+            const svg = t.content.firstChild;
+            if (label) {
+                svg.setAttribute('role', 'img');
+                svg.setAttribute('aria-label', label);
+            } else {
+                svg.setAttribute('aria-hidden', 'true');
             }
-            // Drop the card if the image URL is broken
-            img.addEventListener('error', () => {
-                inspoEntries.delete(String(entry.id));
-                card.remove();
+            return svg;
+        }
+
+        function setMsg(el, text) {
+            el.textContent = text || '';
+        }
+
+        function plural(n, word) {
+            return `${n} ${n === 1 ? word : word + 's'}`;
+        }
+
+        // "now", "12m", "3h", "2d", then "oct 2"
+        function timeShort(iso) {
+            const date = new Date(iso);
+            const mins = Math.floor((Date.now() - date) / 60000);
+            if (mins < 1) return 'now';
+            if (mins < 60) return `${mins}m`;
+            const hours = Math.floor(mins / 60);
+            if (hours < 24) return `${hours}h`;
+            const days = Math.floor(hours / 24);
+            if (days < 7) return `${days}d`;
+            const opts = { month: 'short', day: 'numeric' };
+            if (date.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+            return date.toLocaleDateString('en-US', opts).toLowerCase();
+        }
+
+        // "@name" linking to the poster's profile, or "anon".
+        function userLink(name, userId) {
+            if (!userId) return h('span', {}, 'anon');
+            const el = makeProfileLink(name, userId);
+            el.textContent = '@' + el.textContent;
+            return el;
+        }
+
+        // Search text goes inside a PostgREST filter, so drop the characters it uses.
+        function cleanSearch(text) {
+            return text.replace(/[%*,()\\:"{}]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function cleanTag(text) {
+            return text.toLowerCase().replace(/^#+/, '').replace(/[,{}"\\]/g, '').replace(/\s+/g, ' ').trim();
+        }
+
+        function hostOf(url) {
+            try {
+                return new URL(url).hostname.replace(/^www\./, '');
+            } catch {
+                return url;
+            }
+        }
+
+        // Only allow http(s) links so a "source" can't run script.
+        function safeUrl(text) {
+            const value = text.trim();
+            if (!value) return null;
+            const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+            try {
+                const url = new URL(withScheme);
+                return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
+            } catch {
+                return null;
+            }
+        }
+
+        // Shows a message line with an optional action button; clears itself.
+        const noticeTimers = {};
+        function showNotice(el, text, action) {
+            clearTimeout(noticeTimers[el.id]);
+            el.replaceChildren(h('span', {}, text));
+            if (action) el.append(h('button', { type: 'button', class: 'text-btn', style: 'color: #fff;', onclick: action.run }, action.label));
+            el.hidden = !text;
+            if (text) noticeTimers[el.id] = setTimeout(() => { el.hidden = true; }, action ? 8000 : 5000);
+        }
+
+        // ---------- routing ----------
+        // inspo.html = feed, ?pin=<id> = one pin, ?view=boards = your boards, ?board=<id> = one board
+
+        const pinUrl = (id) => `inspo.html?pin=${encodeURIComponent(id)}`;
+        const boardUrl = (id) => `inspo.html?board=${encodeURIComponent(id)}`;
+
+        function isPlainClick(e) {
+            return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+        }
+
+        function go(url) {
+            history.pushState(null, '', url);
+            route();
+            window.scrollTo(0, 0);
+        }
+
+        // Any link marked data-nav (or built with navLink) stays inside the page.
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[data-nav]');
+            if (!link || !isPlainClick(e)) return;
+            e.preventDefault();
+            go(link.getAttribute('href'));
+        });
+
+        function navLink(href, props, ...children) {
+            return h('a', { ...props, href, 'data-nav': true }, ...children);
+        }
+
+        function showView(id) {
+            views.forEach((v) => { $(v).hidden = v !== id; });
+        }
+
+        let routeId = 0;
+        async function route() {
+            const id = ++routeId;
+            await ready;
+            if (id !== routeId) return;
+            const params = new URLSearchParams(location.search);
+            if (params.get('pin')) showPin(params.get('pin'));
+            else if (params.get('board')) showBoard(params.get('board'));
+            else if (params.get('view') === 'boards') showBoards();
+            else showFeed(params.get('q'));
+        }
+        window.addEventListener('popstate', route);
+
+        // ---------- who's signed in, their boards and saves ----------
+
+        const me = {
+            user: null,
+            boards: [],          // { id, name, description, is_private, created_at, count }
+            saveRows: [],        // { board_id, inspo_id, created_at, inspo_board } newest first
+            saves: new Map()     // inspo id -> Set of board ids
+        };
+
+        async function loadMine() {
+            me.user = await getSignedInUser();
+            if (me.user) await refreshBoards();
+        }
+
+        async function refreshBoards() {
+            const { data: boards, error } = await supabaseClient
+                .from('inspo_boards')
+                .select('id, name, description, is_private, created_at')
+                .eq('user_id', me.user.id)
+                .order('created_at', { ascending: true });
+            if (error) {
+                console.error(error);
+                return;
+            }
+            let rows = [];
+            if (boards.length) {
+                const res = await supabaseClient
+                    .from('inspo_saves')
+                    .select('board_id, inspo_id, created_at, inspo_board(*)')
+                    .in('board_id', boards.map((b) => b.id))
+                    .order('created_at', { ascending: false });
+                if (res.error) console.error(res.error);
+                rows = (res.data || []).filter((r) => r.inspo_board);
+            }
+            me.saveRows = rows;
+            me.saves = new Map();
+            rows.forEach((r) => {
+                if (!me.saves.has(r.inspo_id)) me.saves.set(r.inspo_id, new Set());
+                me.saves.get(r.inspo_id).add(r.board_id);
             });
-            img.src = entry.image_url;
+            me.boards = boards.map((b) => ({ ...b, count: rows.filter((r) => r.board_id === b.id).length }));
+        }
 
-            const body = document.createElement('div');
-            body.className = 'inspo-card-body';
+        const ready = loadMine();
 
-            const header = document.createElement('div');
-            header.className = 'inspo-card-header';
+        // Every visible copy of a pin re-draws its save state through these.
+        const saveCounts = new Map();     // inspo id -> save_count
+        const pinWatchers = new Map();    // inspo id -> Set of redraw functions
+        function watchPin(id, fn) {
+            if (!pinWatchers.has(id)) pinWatchers.set(id, new Set());
+            pinWatchers.get(id).add(fn);
+        }
+        function pinChanged(id) {
+            pinWatchers.get(id)?.forEach((fn) => fn());
+        }
 
-            const title = document.createElement('h3');
-            title.textContent = entry.title;
+        async function createBoard(name, description, isPrivate) {
+            const { data, error } = await supabaseClient
+                .from('inspo_boards')
+                .insert({ name, description: description || null, is_private: isPrivate })
+                .select('id, name, description, is_private, created_at')
+                .single();
+            if (error) {
+                console.error(error);
+                return { error: error.code === '23505' ? 'you already have a board called that' : "couldn't make the board, try again" };
+            }
+            const board = { ...data, count: 0 };
+            me.boards.push(board);
+            return { board };
+        }
 
-            const cta = document.createElement('span');
-            cta.className = 'inspo-card-cta';
-            cta.textContent = 'view';
+        // Saves the pin to the board, or takes it off if it's already there.
+        async function toggleSave(pin, boardId) {
+            const set = me.saves.get(pin.id) || new Set();
+            const board = me.boards.find((b) => b.id === boardId);
+            if (set.has(boardId)) {
+                const { error } = await supabaseClient.from('inspo_saves').delete().eq('board_id', boardId).eq('inspo_id', pin.id);
+                if (error) {
+                    console.error(error);
+                    return { error: "couldn't remove it, try again" };
+                }
+                set.delete(boardId);
+                me.saveRows = me.saveRows.filter((r) => !(r.board_id === boardId && r.inspo_id === pin.id));
+                if (board) board.count--;
+                saveCounts.set(pin.id, Math.max((saveCounts.get(pin.id) ?? 1) - 1, 0));
+                pinChanged(pin.id);
+                return { saved: false, board };
+            }
+            const { error } = await supabaseClient.from('inspo_saves').insert({ board_id: boardId, inspo_id: pin.id });
+            if (error && error.code !== '23505') {
+                console.error(error);
+                return { error: "couldn't save it, try again" };
+            }
+            set.add(boardId);
+            me.saves.set(pin.id, set);
+            me.saveRows.unshift({ board_id: boardId, inspo_id: pin.id, created_at: new Date().toISOString(), inspo_board: pin });
+            if (board) board.count++;
+            if (!error) saveCounts.set(pin.id, (saveCounts.get(pin.id) ?? 0) + 1);
+            pinChanged(pin.id);
+            return { saved: true, board };
+        }
 
-            header.append(title, cta);
+        const isSaved = (pinId) => (me.saves.get(pinId)?.size ?? 0) > 0;
 
-            const author = document.createElement('p');
-            author.className = 'inspo-note';
-            author.append('by ', makeProfileLink(entry.author, entry.user_id));
+        // ---------- pin cards + grid ----------
 
-            body.append(header, author);
-            card.append(img, body);
+        // Round-robin columns: 2 on phones, more as the screen widens.
+        function columnCount(el) {
+            const width = el.clientWidth || el.parentElement.clientWidth || window.innerWidth;
+            return Math.max(2, Math.min(5, Math.floor(width / 240)));
+        }
 
+        function layout(el) {
+            const cards = el._cards || [];
+            const n = columnCount(el);
+            el._cols = n;
+            const cols = Array.from({ length: n }, () => h('div', { class: 'masonry-col' }));
+            cards.forEach((card, i) => cols[i % n].append(card));
+            el.replaceChildren(...cols);
+        }
+
+        function setCards(el, cards) {
+            el._cards = cards;
+            layout(el);
+        }
+
+        function addCards(el, cards) {
+            el._cards = (el._cards || []).concat(cards);
+            layout(el);
+        }
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                document.querySelectorAll('.masonry').forEach((el) => {
+                    if (el._cards && el._cols !== columnCount(el)) layout(el);
+                });
+            }, 150);
+        });
+
+        let openMenuClose = null;
+
+        // One pin card. opts: { showSaves, onRemove }
+        function pinCard(pin, opts = {}) {
+            saveCounts.set(pin.id, saveCounts.get(pin.id) ?? pin.save_count ?? 0);
+
+            const img = h('img', { alt: pin.title, loading: 'lazy' });
+            if (pin.width && pin.height) {
+                img.width = pin.width;
+                img.height = pin.height;
+            }
+            img.src = pin.image_url;
+            const open = navLink(pinUrl(pin.id), { class: 'pin-open', 'aria-label': `Open ${pin.title}` }, img);
+            const media = h('div', { class: 'pin-media' }, open);
+            const card = h('article', { class: 'pin' }, media);
+            img.addEventListener('error', () => {
+                // drop cards whose image is gone
+                const grid = card.closest('.masonry');
+                card.remove();
+                if (grid?._cards) grid._cards = grid._cards.filter((c) => c !== card);
+            });
+
+            const menuBox = h('div', { hidden: true });
+            let actionBtn;
+            if (opts.onRemove) {
+                actionBtn = h('button', { type: 'button', class: 'btn btn-sm pin-action', 'aria-label': `Remove ${pin.title} from this board`, onclick: () => opts.onRemove(pin, card) }, 'remove');
+            } else {
+                actionBtn = h('button', { type: 'button', class: 'btn btn-sm pin-action', 'aria-expanded': 'false' });
+                const closeMenu = () => {
+                    menuBox.hidden = true;
+                    menuBox.replaceChildren();
+                    actionBtn.setAttribute('aria-expanded', 'false');
+                    drawAction();
+                    if (openMenuClose === closeMenu) openMenuClose = null;
+                };
+                actionBtn.addEventListener('click', () => {
+                    if (!menuBox.hidden) return closeMenu();
+                    openMenuClose?.();
+                    menuBox.replaceChildren(saveMenu(pin, closeMenu));
+                    menuBox.hidden = false;
+                    actionBtn.setAttribute('aria-expanded', 'true');
+                    openMenuClose = closeMenu;
+                    drawAction();
+                });
+            }
+            media.append(actionBtn);
+
+            const savesEl = opts.showSaves ? h('span', {}) : null;
+            function drawAction() {
+                if (!opts.onRemove) {
+                    const saved = me.user && isSaved(pin.id);
+                    actionBtn.replaceChildren(...(saved ? [icon('check'), 'saved'] : ['save']));
+                    actionBtn.setAttribute('aria-label', saved ? `Saved ${pin.title}, change boards` : `Save ${pin.title} to a board`);
+                    actionBtn.classList.toggle('is-on', !!saved || !menuBox.hidden);
+                }
+                if (savesEl) savesEl.textContent = plural(saveCounts.get(pin.id) ?? 0, 'save');
+            }
+            watchPin(pin.id, drawAction);
+            drawAction();
+
+            card.append(menuBox, h('div', { class: 'pin-body' },
+                navLink(pinUrl(pin.id), { class: 'pin-title' }, pin.title),
+                h('div', { class: 'pin-meta' }, h('span', {}, userLink(pin.author, pin.user_id)), savesEl)));
             return card;
         }
 
-        async function loadInspoList() {
-            showGridMessage('Loading...');
+        // The "save to" list that opens inside a card.
+        function saveMenu(pin, close) {
+            if (!me.user) {
+                return h('div', { class: 'save-menu' },
+                    h('div', { class: 'menu-logged-out' },
+                        h('span', {}, 'log in to save inspo to your boards'),
+                        h('a', { class: 'btn btn-sm', href: 'auth.html?redirect=inspo.html' }, 'log in')));
+            }
+            const menu = h('div', { class: 'save-menu' });
+            const msg = h('p', { class: 'form-msg error menu-msg', role: 'alert' });
+            const input = h('input', { type: 'text', class: 'field', maxlength: '60', placeholder: 'new board', 'aria-label': 'New board name' });
+            const createBtn = h('button', { type: 'button', class: 'btn btn-sm' }, 'create');
 
-            const { data, error } = await supabaseClient
-                .from('inspo_board')
-                .select('*')
-                .order('created_at', { ascending: false });
+            function draw() {
+                const set = me.saves.get(pin.id) || new Set();
+                const picks = me.boards.map((b) => {
+                    const btn = h('button', { type: 'button', class: 'board-pick', 'aria-pressed': String(set.has(b.id)) },
+                        h('span', { class: 'board-pick-name' }, set.has(b.id) ? icon('check') : null, h('span', {}, b.name)),
+                        h('span', { class: 'board-pick-meta' }, b.is_private ? icon('lock', 'private') : null, String(b.count)));
+                    btn.addEventListener('click', async () => {
+                        btn.disabled = true;
+                        const res = await toggleSave(pin, b.id);
+                        if (res.error) {
+                            btn.disabled = false;
+                            return setMsg(msg, res.error);
+                        }
+                        close();
+                    });
+                    return btn;
+                });
+                menu.replaceChildren(
+                    h('span', { class: 'small-label' }, me.boards.length ? 'save to' : 'make your first board'),
+                    ...picks,
+                    h('div', { class: 'menu-new' }, input, createBtn),
+                    msg);
+            }
+
+            async function create() {
+                const name = input.value.trim();
+                if (!name) return setMsg(msg, 'give the board a name');
+                createBtn.disabled = true;
+                const res = await createBoard(name, '', false);
+                if (res.error) {
+                    createBtn.disabled = false;
+                    return setMsg(msg, res.error);
+                }
+                const saved = await toggleSave(pin, res.board.id);
+                if (saved.error) {
+                    createBtn.disabled = false;
+                    draw();
+                    return setMsg(msg, saved.error);
+                }
+                close();
+            }
+            createBtn.addEventListener('click', create);
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    create();
+                }
+            });
+            input.addEventListener('input', () => setMsg(msg, ''));
+            draw();
+            return menu;
+        }
+
+        // ---------- feed ----------
+
+        const feed = { sort: 'new', query: '', loaded: 0, total: 0, requestId: 0, started: false };
+
+        function showFeed(q) {
+            showView('feed-view');
+            document.title = 'Inspo';
+            $('your-boards').hidden = !me.user;
+            $('anon-note').hidden = !!me.user;
+            if (q != null && q !== feed.query) {
+                feed.query = q;
+                $('feed-search').value = q;
+                feed.started = false;
+            }
+            if (!feed.started) {
+                feed.started = true;
+                loadFeed(true);
+            }
+        }
+
+        async function loadFeed(reset) {
+            const requestId = ++feed.requestId;
+            const grid = $('feed-grid');
+            const moreBtn = $('load-more');
+            if (reset) {
+                feed.loaded = 0;
+                setCards(grid, []);
+                showFeedMsg('loading inspo...');
+                $('feed-shown').textContent = '';
+                moreBtn.hidden = true;
+            }
+            moreBtn.disabled = true;
+
+            const sorts = { new: ['created_at', false], old: ['created_at', true], top: ['save_count', false] };
+            const [col, asc] = sorts[feed.sort];
+            let query = supabaseClient.from('inspo_board').select('*', { count: 'exact' }).order(col, { ascending: asc });
+            if (col !== 'created_at') query = query.order('created_at', { ascending: false });
+            const term = cleanSearch(feed.query);
+            if (term) {
+                const tag = cleanTag(term);
+                query = tag && !tag.includes(' ')
+                    ? query.or(`title.ilike.*${term}*,tags.cs.{${tag}}`)
+                    : query.ilike('title', `%${term}%`);
+            }
+
+            const { data, error, count } = await query.range(feed.loaded, feed.loaded + PAGE_SIZE - 1);
+            if (requestId !== feed.requestId) return; // a newer search or sort started
+            moreBtn.disabled = false;
 
             if (error) {
-                console.error('Error fetching inspo entries:', error);
-                showGridMessage('Error loading inspo. Try refreshing the page.');
+                console.error(error);
+                showFeedMsg("couldn't load inspo, try refreshing the page");
                 return;
             }
 
-            inspoEntries.clear();
-            inspoGrid.replaceChildren();
+            feed.total = count ?? 0;
+            feed.loaded += data.length;
+            data.forEach((pin) => saveCounts.set(pin.id, pin.save_count ?? 0));
+            addCards(grid, data.map((pin) => pinCard(pin, { showSaves: true })));
 
-            if (data.length === 0) {
-                showGridMessage('No inspo entries yet. Be the first to add one!');
-                return;
+            if (feed.loaded === 0) showFeedMsg(term ? 'no inspo matches that' : 'no inspo yet. be the first to post one', !!term);
+            else showFeedMsg('');
+            moreBtn.hidden = feed.loaded >= feed.total;
+            $('feed-shown').textContent = feed.loaded ? `showing ${feed.loaded} of ${feed.total}` : '';
+        }
+
+        function showFeedMsg(text, withClear = false) {
+            $('feed-msg').hidden = !text;
+            setMsg($('feed-msg-text'), text);
+            $('clear-search').hidden = !withClear;
+        }
+
+        let searchTimer = null;
+        $('feed-search').addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                feed.query = e.target.value;
+                loadFeed(true);
+            }, 300);
+        });
+        $('feed-sort').addEventListener('change', (e) => {
+            feed.sort = e.target.value;
+            loadFeed(true);
+        });
+        $('clear-search').addEventListener('click', () => {
+            $('feed-search').value = '';
+            feed.query = '';
+            if (location.search) history.replaceState(null, '', 'inspo.html');
+            loadFeed(true);
+        });
+        $('load-more').addEventListener('click', () => loadFeed(false));
+
+        // ---------- post inspo ----------
+
+        const post = { file: null, previewUrl: null, tags: [] };
+
+        function setComposerOpen(open) {
+            $('composer').hidden = !open;
+            $('open-composer').setAttribute('aria-expanded', String(open));
+            if (open) {
+                fillPostBoards();
+                $('post-title').focus();
+            } else {
+                resetComposer();
             }
-
-            const fragment = document.createDocumentFragment();
-            data.forEach(entry => {
-                inspoEntries.set(String(entry.id), entry);
-                fragment.appendChild(createInspoCard(entry));
-            });
-            inspoGrid.appendChild(fragment);
         }
 
-        // ---------- Modal ----------
-        function openInspoModal(card) {
-            const entry = inspoEntries.get(card.dataset.id);
-            if (!entry) return;
-            lastFocusedCard = card;
+        function fillPostBoards() {
+            const select = $('post-board');
+            $('post-board-wrap').hidden = !me.user || !me.boards.length;
+            select.replaceChildren(h('option', { value: '' }, "don't save"),
+                ...me.boards.map((b) => h('option', { value: String(b.id) }, b.name)));
+        }
 
-            const layout = document.createElement('div');
-            layout.className = 'inspo-modal-layout';
-
-            const media = document.createElement('div');
-            media.className = 'inspo-modal-media';
-            const img = document.createElement('img');
-            img.src = entry.image_url;
-            img.alt = entry.title;
-            media.appendChild(img);
-
-            const copy = document.createElement('div');
-            copy.className = 'inspo-modal-copy';
-
-            const label = document.createElement('span');
-            label.className = 'section-label';
-            label.textContent = 'Inspo';
-
-            const h3 = document.createElement('h3');
-            h3.textContent = entry.title;
-
-            const caption = document.createElement('div');
-            caption.className = 'inspo-modal-caption';
-
-            const byLabel = document.createElement('span');
-            byLabel.className = 'meta-label';
-            byLabel.textContent = 'Posted by';
-            const byValue = document.createElement('span');
-            byValue.append(makeProfileLink(entry.author, entry.user_id));
-            caption.append(byLabel, byValue);
-
-            if (entry.description) {
-                const descLabel = document.createElement('span');
-                descLabel.className = 'meta-label';
-                descLabel.textContent = 'Description';
-                const descValue = document.createElement('p');
-                descValue.className = 'inspo-modal-note';
-                descValue.textContent = entry.description;
-                caption.append(descLabel, descValue);
+        function setPhoto(file) {
+            if (post.previewUrl) URL.revokeObjectURL(post.previewUrl);
+            post.file = file;
+            post.previewUrl = file ? URL.createObjectURL(file) : null;
+            $('photo-drop').hidden = !!file;
+            $('photo-picked').hidden = !file;
+            if (file) {
+                $('photo-preview').src = post.previewUrl;
+                $('photo-name').textContent = file.name;
+                $('photo-size').textContent = file.size >= 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)} mb` : `${Math.round(file.size / 1024)} kb`;
+            } else {
+                $('photo-preview').removeAttribute('src');
+                $('photo-input').value = '';
             }
-
-            copy.append(label, h3, caption);
-            layout.append(media, copy);
-            inspoModalBody.replaceChildren(layout);
-
-            inspoModal.style.display = 'block';
-            document.body.style.overflow = 'hidden';
-            closeModalBtn.focus();
         }
 
-        function closeInspoModal() {
-            inspoModal.style.display = 'none';
-            inspoModalBody.replaceChildren();
-            document.body.style.overflow = '';
-            lastFocusedCard?.focus();
+        function drawTags() {
+            $('tag-list').replaceChildren(...post.tags.map((t) =>
+                h('button', { type: 'button', class: 'tag-btn', 'aria-label': `Remove tag ${t}`, onclick: () => {
+                    post.tags = post.tags.filter((x) => x !== t);
+                    drawTags();
+                } }, t, icon('x'))));
         }
 
-        function setFormOpen(open) {
-            inspoForm.style.display = open ? 'block' : 'none';
-            addBtn.setAttribute('aria-expanded', String(open));
+        function addTag(raw) {
+            const tag = cleanTag(raw ?? $('tag-input').value).slice(0, 30);
+            $('tag-input').value = '';
+            if (!tag) return;
+            if (post.tags.length >= MAX_TAGS) return setMsg($('post-error'), `up to ${MAX_TAGS} tags`);
+            if (!post.tags.includes(tag)) post.tags.push(tag);
+            drawTags();
         }
 
-        function resetForm() {
-            document.getElementById('inspo-title').value = '';
-            document.getElementById('inspo-image').value = '';
-            document.getElementById('inspo-desc').value = '';
-            statusEl.textContent = '';
+        function resetComposer() {
+            setPhoto(null);
+            $('post-title').value = '';
+            $('post-desc').value = '';
+            $('post-source').value = '';
+            $('tag-input').value = '';
+            post.tags = [];
+            drawTags();
+            setMsg($('post-error'), '');
         }
 
         async function getImageSize(file) {
@@ -440,105 +1115,586 @@
             }
         }
 
-        addBtn.addEventListener('click', () => {
-            setFormOpen(inspoForm.style.display === 'none');
+        $('open-composer').addEventListener('click', () => setComposerOpen($('composer').hidden));
+        $('exit-composer').addEventListener('click', () => setComposerOpen(false));
+        $('cancel-post').addEventListener('click', () => setComposerOpen(false));
+        $('choose-photo').addEventListener('click', () => $('photo-input').click());
+        $('remove-photo').addEventListener('click', () => setPhoto(null));
+        $('photo-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            setMsg($('post-error'), '');
+            if (!EXT_BY_TYPE[file.type]) {
+                e.target.value = '';
+                return setMsg($('post-error'), 'choose a png, jpg, gif or webp image');
+            }
+            if (file.size > MAX_SIZE) {
+                e.target.value = '';
+                return setMsg($('post-error'), 'image must be under 5 mb');
+            }
+            setPhoto(file);
+        });
+        $('post-title').addEventListener('input', () => setMsg($('post-error'), ''));
+        $('add-tag').addEventListener('click', () => addTag());
+        $('tag-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTag();
+            }
+        });
+        $('tag-input').addEventListener('input', (e) => {
+            if (e.target.value.includes(',')) addTag(e.target.value);
         });
 
-        cancelBtn.addEventListener('click', () => {
-            setFormOpen(false);
-        });
+        $('submit-post').addEventListener('click', async () => {
+            const errorEl = $('post-error');
+            if ($('tag-input').value.trim()) addTag();
+            const title = $('post-title').value.trim();
+            const description = $('post-desc').value.trim();
+            const sourceText = $('post-source').value.trim();
+            const source = safeUrl(sourceText);
 
-        submitBtn.addEventListener('click', async () => {
-            const title = document.getElementById('inspo-title').value.trim();
-            const imageFile = document.getElementById('inspo-image').files[0];
-            const desc = document.getElementById('inspo-desc').value.trim();
+            if (!title && !post.file) return setMsg(errorEl, 'add a photo and a title first');
+            if (!post.file) return setMsg(errorEl, 'add a photo first');
+            if (!title) return setMsg(errorEl, 'add a title first');
+            if (sourceText && !source) return setMsg(errorEl, "that source link doesn't look right");
 
-            if (!title || !imageFile) {
-                statusEl.textContent = 'Please provide a title and an image.';
-                return;
-            }
-
-            const ext = EXT_BY_TYPE[imageFile.type];
-            if (!ext) {
-                statusEl.textContent = 'Please choose a PNG, JPG, GIF, or WebP image.';
-                return;
-            }
-
-            if (imageFile.size > MAX_SIZE) {
-                statusEl.textContent = 'Image must be under 5 MB.';
-                return;
-            }
-
+            const submitBtn = $('submit-post');
             submitBtn.disabled = true;
-            statusEl.textContent = 'Uploading...';
-
+            setMsg(errorEl, '');
             try {
-                const { width, height } = await getImageSize(imageFile);
-                const filePath = `public/${crypto.randomUUID()}.${ext}`;
-
-                const { data: uploadData, error: uploadError } = await supabaseClient.storage
+                const file = post.file;
+                const { width, height } = await getImageSize(file);
+                const path = `public/${crypto.randomUUID()}.${EXT_BY_TYPE[file.type]}`;
+                const { data: upload, error: uploadError } = await supabaseClient.storage
                     .from('inspo_img')
-                    .upload(filePath, imageFile, {
-                        contentType: imageFile.type,
-                        upsert: false
-                    });
+                    .upload(path, file, { contentType: file.type, upsert: false });
                 if (uploadError) throw uploadError;
+                const { data: urlData } = supabaseClient.storage.from('inspo_img').getPublicUrl(upload.path);
 
-                const { data: urlData } = supabaseClient.storage
-                    .from('inspo_img')
-                    .getPublicUrl(uploadData.path);
-
-                const { error: insertError } = await supabaseClient
+                const { data: pin, error: insertError } = await supabaseClient
                     .from('inspo_board')
-                    .insert([{
-                        title,
-                        image_url: urlData.publicUrl,
-                        description: desc,
-                        width,
-                        height
-                    }]);
+                    .insert({ title, description: description || null, image_url: urlData.publicUrl, width, height, source_url: source, tags: post.tags })
+                    .select()
+                    .single();
                 if (insertError) throw insertError;
 
-                resetForm();
-                setFormOpen(false);
-                loadInspoList();
+                let text = 'inspo posted';
+                const boardId = Number($('post-board').value);
+                if (me.user && boardId) {
+                    const res = await toggleSave(pin, boardId);
+                    text = res.error ? "inspo posted, but couldn't save it to the board" : `inspo posted and saved to ${res.board?.name ?? 'your board'}`;
+                }
+                setComposerOpen(false);
+                showNotice($('feed-notice'), text);
+                loadFeed(true);
             } catch (err) {
                 console.error('Error adding inspo:', err);
-                statusEl.textContent = 'Something went wrong. Please try again.';
+                setMsg(errorEl, "couldn't post that, try again");
             } finally {
                 submitBtn.disabled = false;
             }
         });
 
-        // ---------- Events ----------
-        closeModalBtn.addEventListener('click', closeInspoModal);
-        document.querySelector('#inspo-modal .modal-backdrop').addEventListener('click', closeInspoModal);
+        // ---------- one pin ----------
 
-        document.addEventListener('keydown', (event) => {
-            if (inspoModal.style.display !== 'block') return;
+        let pinRequest = 0;
+        async function showPin(id) {
+            showView('pin-view');
+            const requestId = ++pinRequest;
+            $('pin-detail').hidden = true;
+            $('more-like').hidden = true;
+            $('pin-msg').hidden = false;
+            setMsg($('pin-msg'), 'loading...');
 
-            if (event.key === 'Escape') {
-                closeInspoModal();
-            } else if (event.key === 'Tab') {
-                // Focus trap: cycle between the close button and the username link
-                const focusables = [...inspoModal.querySelectorAll('button, a[href]')];
-                const i = focusables.indexOf(document.activeElement);
-                const next = event.shiftKey ? i - 1 : i + 1;
-                event.preventDefault();
-                focusables[(next + focusables.length) % focusables.length].focus();
+            const { data: pin, error } = await supabaseClient.from('inspo_board').select('*').eq('id', id).maybeSingle();
+            if (requestId !== pinRequest) return;
+            if (error || !pin) {
+                if (error && error.code !== '22P02') console.error(error);
+                $('pin-msg').replaceChildren(
+                    h('span', {}, error && error.code !== '22P02' ? "couldn't load this, try refreshing the page" : 'inspo not found'),
+                    navLink('inspo.html', { class: 'btn' }, 'back to inspo'));
+                document.title = 'Inspo';
+                return;
             }
+
+            saveCounts.set(pin.id, pin.save_count ?? 0);
+            document.title = `${pin.title} | Inspo`;
+            $('pin-msg').hidden = true;
+            renderPin(pin);
+            $('pin-detail').hidden = false;
+            loadMoreLike(pin, requestId);
+        }
+
+        function renderPin(pin) {
+            const mine = me.user && me.user.id === pin.user_id;
+            const savesSpan = h('span', {});
+            const drawSaves = () => { savesSpan.textContent = plural(saveCounts.get(pin.id) ?? 0, 'save'); };
+            watchPin(pin.id, drawSaves);
+            drawSaves();
+
+            const copy = h('div', { class: 'pin-detail-copy' },
+                h('span', { class: 'small-label' }, 'inspo'),
+                h('h1', {}, pin.title),
+                h('span', { class: 'muted' }, 'by ', userLink(pin.author, pin.user_id), ` / ${timeShort(pin.created_at)} / `, savesSpan),
+                pinSaveBox(pin));
+
+            if (pin.description) {
+                copy.append(h('div', { class: 'info-block' },
+                    h('span', { class: 'small-label' }, 'description'),
+                    h('p', { class: 'pin-desc' }, pin.description)));
+            }
+            const source = pin.source_url && safeUrl(pin.source_url);
+            if (source) {
+                copy.append(h('div', { class: 'info-block' },
+                    h('span', { class: 'small-label' }, 'source'),
+                    h('a', { class: 'source-link', href: source, target: '_blank', rel: 'noopener noreferrer nofollow' }, hostOf(source), icon('out'))));
+            }
+            if (pin.tags?.length) {
+                copy.append(h('div', { class: 'info-block' },
+                    h('span', { class: 'small-label' }, 'tags'),
+                    h('div', { class: 'tag-list' }, ...pin.tags.map((t) => navLink(`inspo.html?q=${encodeURIComponent(t)}`, { class: 'tag-btn' }, t)))));
+            }
+
+            const copyStatus = h('span', { class: 'muted', role: 'status' });
+            const copyBtn = h('button', { type: 'button', class: 'text-btn' }, icon('link'), 'copy link');
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(location.href);
+                    setMsg(copyStatus, 'link copied');
+                } catch {
+                    setMsg(copyStatus, `copy this link: ${location.href}`);
+                }
+            });
+            const foot = h('div', { class: 'pin-foot' }, copyBtn, copyStatus);
+            copy.append(foot);
+
+            if (mine) {
+                const confirmBox = h('div', { class: 'confirm', role: 'alert', hidden: true });
+                const delBtn = h('button', { type: 'button', class: 'text-btn' }, 'delete');
+                const errorEl = h('p', { class: 'form-msg error', role: 'alert' });
+                const yes = h('button', { type: 'button', class: 'btn btn-danger' }, 'delete');
+                const no = h('button', { type: 'button', class: 'btn' }, 'keep it');
+                confirmBox.append(h('span', {}, "delete this inspo? it comes off every board it's saved to."), h('div', { class: 'btn-row' }, yes, no), errorEl);
+                delBtn.addEventListener('click', () => { confirmBox.hidden = false; delBtn.hidden = true; });
+                no.addEventListener('click', () => { confirmBox.hidden = true; delBtn.hidden = false; setMsg(errorEl, ''); });
+                yes.addEventListener('click', async () => {
+                    yes.disabled = true;
+                    const { error } = await supabaseClient.from('inspo_board').delete().eq('id', pin.id);
+                    if (error) {
+                        console.error(error);
+                        yes.disabled = false;
+                        return setMsg(errorEl, "couldn't delete it, try again");
+                    }
+                    // Remove the photo too (best effort).
+                    const marker = '/inspo_img/';
+                    const at = pin.image_url.indexOf(marker);
+                    if (at !== -1) {
+                        const { error: rmError } = await supabaseClient.storage.from('inspo_img').remove([decodeURIComponent(pin.image_url.slice(at + marker.length))]);
+                        if (rmError) console.error(rmError);
+                    }
+                    me.saves.delete(pin.id);
+                    me.saveRows = me.saveRows.filter((r) => r.inspo_id !== pin.id);
+                    await refreshBoards();
+                    feed.started = false;
+                    go('inspo.html');
+                    showNotice($('feed-notice'), 'inspo deleted');
+                });
+                foot.append(delBtn);
+                copy.append(confirmBox);
+            }
+
+            const img = h('img', { src: pin.image_url, alt: pin.title });
+            if (pin.width && pin.height) {
+                img.width = pin.width;
+                img.height = pin.height;
+            }
+            $('pin-detail').replaceChildren(
+                navLink('inspo.html', { class: 'pin-detail-exit', 'aria-label': 'Exit and go back to inspo' }, 'exit'),
+                h('div', { class: 'pin-detail-media' }, img),
+                copy);
+        }
+
+        // "save to" dropdown + button on the open pin.
+        function pinSaveBox(pin) {
+            if (!me.user) {
+                return h('div', { class: 'pin-save-box' },
+                    h('span', { class: 'muted' }, 'log in to save this to a board'),
+                    h('a', { class: 'btn', href: 'auth.html?redirect=inspo.html', style: 'align-self: flex-start;' }, 'log in'));
+            }
+            const select = h('select', { id: 'pin-board', class: 'select' });
+            const saveBtn = h('button', { type: 'button', class: 'btn' });
+            const newRow = h('div', { class: 'pin-save-row', hidden: true });
+            const newInput = h('input', { type: 'text', class: 'field', maxlength: '60', placeholder: 'board name', 'aria-label': 'New board name' });
+            const createBtn = h('button', { type: 'button', class: 'btn' }, 'create');
+            const status = h('span', { class: 'muted', role: 'status' });
+            const errorEl = h('p', { class: 'form-msg error', role: 'alert' });
+            newRow.append(newInput, createBtn);
+
+            function fill(selected) {
+                const set = me.saves.get(pin.id) || new Set();
+                const first = selected ?? [...set][0] ?? me.boards[0]?.id;
+                select.replaceChildren(
+                    ...me.boards.map((b) => h('option', { value: String(b.id) }, b.name + (b.is_private ? ' (private)' : ''))),
+                    h('option', { value: 'new' }, '+ new board'));
+                select.value = first != null ? String(first) : 'new';
+                drawBtn();
+            }
+            function drawBtn() {
+                const isNew = select.value === 'new';
+                newRow.hidden = !isNew;
+                saveBtn.hidden = isNew;
+                const set = me.saves.get(pin.id) || new Set();
+                saveBtn.textContent = set.has(Number(select.value)) ? 'saved' : 'save';
+            }
+            function savedText(board, saved) {
+                status.replaceChildren();
+                if (!board) return;
+                status.append(saved ? `saved to ${board.name} / ` : `removed from ${board.name} / `,
+                    navLink(boardUrl(board.id), { class: 'profile-name-link' }, 'view board'));
+            }
+
+            select.addEventListener('change', () => { setMsg(errorEl, ''); drawBtn(); });
+            saveBtn.addEventListener('click', async () => {
+                saveBtn.disabled = true;
+                const res = await toggleSave(pin, Number(select.value));
+                saveBtn.disabled = false;
+                if (res.error) return setMsg(errorEl, res.error);
+                setMsg(errorEl, '');
+                drawBtn();
+                savedText(res.board, res.saved);
+            });
+            async function create() {
+                const name = newInput.value.trim();
+                if (!name) return setMsg(errorEl, 'give the board a name');
+                createBtn.disabled = true;
+                const res = await createBoard(name, '', false);
+                if (res.error) {
+                    createBtn.disabled = false;
+                    return setMsg(errorEl, res.error);
+                }
+                const saved = await toggleSave(pin, res.board.id);
+                createBtn.disabled = false;
+                newInput.value = '';
+                fill(res.board.id);
+                if (saved.error) return setMsg(errorEl, saved.error);
+                setMsg(errorEl, '');
+                savedText(res.board, true);
+            }
+            createBtn.addEventListener('click', create);
+            newInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    create();
+                }
+            });
+            fill();
+
+            return h('div', { class: 'pin-save-box' },
+                h('label', { for: 'pin-board', class: 'small-label' }, 'save to'),
+                h('div', { class: 'pin-save-row' }, select, saveBtn),
+                newRow, errorEl, status);
+        }
+
+        async function loadMoreLike(pin, requestId) {
+            let query = supabaseClient.from('inspo_board').select('*').neq('id', pin.id).order('save_count', { ascending: false }).limit(8);
+            if (pin.tags?.length) query = query.overlaps('tags', pin.tags);
+            let { data, error } = await query;
+            // No shared tags: show the newest instead.
+            if (!error && !data.length && pin.tags?.length) {
+                ({ data, error } = await supabaseClient.from('inspo_board').select('*').neq('id', pin.id).order('created_at', { ascending: false }).limit(8));
+            }
+            if (requestId !== pinRequest) return;
+            if (error) {
+                console.error(error);
+                return;
+            }
+            if (!data.length) return;
+            data.forEach((p) => saveCounts.set(p.id, saveCounts.get(p.id) ?? p.save_count ?? 0));
+            $('more-like').hidden = false;
+            setCards($('more-grid'), data.map((p) => pinCard(p, { showSaves: false })));
+        }
+
+        // ---------- your boards ----------
+
+        function showBoards() {
+            showView('boards-view');
+            document.title = 'Your boards | Inspo';
+            if (!me.user) {
+                $('open-board-form').hidden = true;
+                $('board-grid').replaceChildren();
+                $('boards-count').textContent = '';
+                $('saved-count').textContent = '';
+                $('boards-msg').hidden = false;
+                $('boards-msg').replaceChildren(
+                    h('span', {}, 'log in to make boards and save inspo'),
+                    h('a', { class: 'btn', href: 'auth.html?redirect=inspo.html' }, 'log in'));
+                return;
+            }
+            $('open-board-form').hidden = false;
+            drawBoards();
+        }
+
+        function coverOf(rows) {
+            const imgs = rows.slice(0, 3).map((r) => r.inspo_board.image_url);
+            return h('div', { class: 'cover', 'aria-hidden': 'true' }, ...[0, 1, 2].map((i) => {
+                const cell = h('div', {});
+                if (imgs[i]) cell.style.backgroundImage = `url("${encodeURI(imgs[i])}")`;
+                return cell;
+            }));
+        }
+
+        function boardCard(href, name, count, isPrivate, rows) {
+            return navLink(href, { class: 'board-card', 'aria-label': `${name}, ${plural(count, 'pin')}${isPrivate ? ', private' : ''}` },
+                coverOf(rows),
+                h('div', { class: 'board-card-info' },
+                    h('div', { style: 'display: flex; flex-direction: column; gap: 2px; min-width: 0;' },
+                        h('span', { class: 'board-card-name' }, name),
+                        h('span', { class: 'muted', style: 'font-size: 12px;' }, plural(count, 'pin'))),
+                    isPrivate ? icon('lockBig') : null));
+        }
+
+        function uniqueSaved() {
+            const seen = new Set();
+            return me.saveRows.filter((r) => (seen.has(r.inspo_id) ? false : seen.add(r.inspo_id)));
+        }
+
+        function drawBoards() {
+            const all = uniqueSaved();
+            $('boards-count').textContent = plural(me.boards.length, 'board');
+            $('saved-count').textContent = `${all.length} saved`;
+            $('boards-msg').hidden = me.boards.length > 0;
+            if (!me.boards.length) {
+                $('boards-msg').replaceChildren(h('span', {}, 'no boards yet. make one, or save something from inspo'));
+            }
+            const cards = me.boards.length
+                ? [boardCard(boardUrl('all'), 'all saved', all.length, true, all)]
+                : [];
+            [...me.boards].reverse().forEach((b) => {
+                cards.push(boardCard(boardUrl(b.id), b.name, b.count, b.is_private, me.saveRows.filter((r) => r.board_id === b.id)));
+            });
+            $('board-grid').replaceChildren(...cards);
+        }
+
+        function setBoardFormOpen(open) {
+            $('board-form').hidden = !open;
+            $('open-board-form').setAttribute('aria-expanded', String(open));
+            $('board-name').value = '';
+            $('board-desc').value = '';
+            $('board-private').checked = false;
+            setMsg($('board-error'), '');
+            if (open) $('board-name').focus();
+        }
+
+        $('open-board-form').addEventListener('click', () => setBoardFormOpen($('board-form').hidden));
+        $('cancel-board').addEventListener('click', () => setBoardFormOpen(false));
+        $('board-name').addEventListener('input', () => setMsg($('board-error'), ''));
+        $('create-board').addEventListener('click', async () => {
+            const name = $('board-name').value.trim();
+            if (!name) return setMsg($('board-error'), 'give the board a name');
+            const btn = $('create-board');
+            btn.disabled = true;
+            const res = await createBoard(name, $('board-desc').value.trim(), $('board-private').checked);
+            btn.disabled = false;
+            if (res.error) return setMsg($('board-error'), res.error);
+            setBoardFormOpen(false);
+            drawBoards();
         });
 
-        inspoGrid.addEventListener('click', (event) => {
-            // Username links go to the profile instead of opening the modal
-            if (event.target.closest('a')) return;
-            const card = event.target.closest('.inspo-card');
-            if (card) {
-                openInspoModal(card);
-            }
-        });
+        // ---------- one board ----------
 
-        loadInspoList();
+        let boardRequest = 0;
+        async function showBoard(id) {
+            showView('board-view');
+            const requestId = ++boardRequest;
+            $('board-head').replaceChildren();
+            $('board-notice').hidden = true;
+            setCards($('board-pins'), []);
+            $('board-msg').hidden = false;
+            setMsg($('board-msg'), 'loading...');
+
+            // ?board=all: everything you've saved
+            if (id === 'all') {
+                if (!me.user) return boardNotFound('log in to see your saved inspo');
+                const rows = uniqueSaved();
+                document.title = 'All saved | Inspo';
+                setBackLink(true);
+                $('board-head').replaceChildren(h('div', { class: 'board-top' },
+                    h('div', { class: 'board-top-copy' },
+                        h('h1', {}, 'all saved'),
+                        h('span', { class: 'board-byline' }, `${plural(rows.length, 'pin')} / only you`, icon('lock', 'private')))));
+                return drawBoardPins(rows.map((r) => r.inspo_board), null);
+            }
+
+            const { data: board, error } = await supabaseClient
+                .from('inspo_boards').select('id, user_id, name, description, is_private, created_at').eq('id', id).maybeSingle();
+            if (requestId !== boardRequest) return;
+            if (error || !board) {
+                if (error && error.code !== '22P02') console.error(error);
+                return boardNotFound('board not found');
+            }
+
+            const mine = me.user && me.user.id === board.user_id;
+            const [savesRes, ownerRes] = await Promise.all([
+                supabaseClient.from('inspo_saves').select('created_at, inspo_board(*)').eq('board_id', board.id).order('created_at', { ascending: false }),
+                supabaseClient.from('profiles').select('username').eq('id', board.user_id).maybeSingle()
+            ]);
+            if (requestId !== boardRequest) return;
+            if (savesRes.error) {
+                console.error(savesRes.error);
+                return boardNotFound("couldn't load this board, try refreshing the page");
+            }
+            const pins = savesRes.data.map((r) => r.inspo_board).filter(Boolean);
+            const ownerName = ownerRes.data?.username || 'anon';
+
+            document.title = `${board.name} | Inspo`;
+            setBackLink(mine);
+            drawBoardHead(board, mine, ownerName, pins.length);
+            drawBoardPins(pins, mine ? board : null);
+        }
+
+        function boardNotFound(text) {
+            setBackLink(!!me.user);
+            document.title = 'Inspo';
+            $('board-msg').hidden = false;
+            $('board-msg').replaceChildren(h('span', {}, text), navLink('inspo.html', { class: 'btn' }, 'back to inspo'));
+        }
+
+        function setBackLink(toBoards) {
+            $('board-back').setAttribute('href', toBoards ? 'inspo.html?view=boards' : 'inspo.html');
+            $('board-back-text').textContent = toBoards ? 'your boards' : 'inspo';
+        }
+
+        function drawBoardHead(board, mine, ownerName, count) {
+            const countSpan = h('span', {}, plural(count, 'pin'));
+            const copyBtn = h('button', { type: 'button', class: 'btn' }, 'copy link');
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(location.href);
+                    copyBtn.textContent = 'link copied';
+                } catch {
+                    showNotice($('board-notice'), `copy this link: ${location.href}`);
+                }
+            });
+            const buttons = h('div', { class: 'btn-row' }, copyBtn);
+            const top = h('div', { class: 'board-top' },
+                h('div', { class: 'board-top-copy' },
+                    h('h1', {}, board.name),
+                    board.description ? h('p', { style: 'margin: 0; color: #ccc; font-size: 14px;' }, board.description) : null,
+                    h('span', { class: 'board-byline' },
+                        userLink(ownerName, board.user_id), ' / ', countSpan,
+                        board.is_private ? icon('lock', 'private') : null)),
+                buttons);
+            $('board-head').replaceChildren(top);
+            $('board-head')._count = { span: countSpan, n: count };
+
+            if (mine) {
+                buttons.append(h('button', { type: 'button', class: 'btn', onclick: () => editBoard(board, ownerName) }, 'edit board'));
+            }
+        }
+
+        function editBoard(board, ownerName) {
+            const name = h('input', { type: 'text', class: 'field', maxlength: '60', value: board.name });
+            const desc = h('input', { type: 'text', class: 'field', maxlength: '160', value: board.description || '' });
+            const priv = h('input', { type: 'checkbox' });
+            priv.checked = board.is_private;
+            const errorEl = h('p', { class: 'form-msg error', role: 'alert' });
+            const saveBtn = h('button', { type: 'button', class: 'btn' }, 'save');
+            const cancelBtn = h('button', { type: 'button', class: 'btn' }, 'cancel');
+            const delBtn = h('button', { type: 'button', class: 'text-btn' }, 'delete board');
+            const yes = h('button', { type: 'button', class: 'btn btn-danger' }, 'delete board');
+            const no = h('button', { type: 'button', class: 'btn' }, 'keep it');
+            const confirmBox = h('div', { class: 'confirm', role: 'alert', hidden: true },
+                h('span', {}, `delete "${board.name}"? the inspo stays on the site, only this board goes.`),
+                h('div', { class: 'btn-row' }, yes, no));
+
+            const form = h('section', { class: 'panel board-form', 'aria-label': 'Edit board' },
+                h('span', { class: 'small-label' }, 'edit board'),
+                h('label', { class: 'field-label' }, 'name', name),
+                h('label', { class: 'field-label' }, 'description (optional)', desc),
+                h('label', { class: 'check-label' }, priv, 'private (only you can see it)'),
+                h('div', { class: 'form-foot' }, delBtn, h('div', { class: 'btn-row' }, cancelBtn, saveBtn)),
+                confirmBox, errorEl);
+            $('board-head').replaceChildren(form);
+            name.focus();
+
+            const count = $('board-head')._count?.n ?? 0;
+            cancelBtn.addEventListener('click', () => drawBoardHead(board, true, ownerName, count));
+            saveBtn.addEventListener('click', async () => {
+                const newName = name.value.trim();
+                if (!newName) return setMsg(errorEl, 'give the board a name');
+                saveBtn.disabled = true;
+                const { data, error } = await supabaseClient.from('inspo_boards')
+                    .update({ name: newName, description: desc.value.trim() || null, is_private: priv.checked })
+                    .eq('id', board.id)
+                    .select('id, user_id, name, description, is_private, created_at')
+                    .single();
+                saveBtn.disabled = false;
+                if (error) {
+                    console.error(error);
+                    return setMsg(errorEl, error.code === '23505' ? 'you already have a board called that' : "couldn't save the board, try again");
+                }
+                const local = me.boards.find((b) => b.id === board.id);
+                if (local) Object.assign(local, { name: data.name, description: data.description, is_private: data.is_private });
+                document.title = `${data.name} | Inspo`;
+                drawBoardHead(data, true, ownerName, count);
+                showNotice($('board-notice'), 'board saved');
+            });
+            delBtn.addEventListener('click', () => { confirmBox.hidden = false; });
+            no.addEventListener('click', () => { confirmBox.hidden = true; });
+            yes.addEventListener('click', async () => {
+                yes.disabled = true;
+                const { error } = await supabaseClient.from('inspo_boards').delete().eq('id', board.id);
+                if (error) {
+                    console.error(error);
+                    yes.disabled = false;
+                    return setMsg(errorEl, "couldn't delete the board, try again");
+                }
+                await refreshBoards();
+                go('inspo.html?view=boards');
+            });
+        }
+
+        // Pins on a board. ownBoard = your board (cards get "remove"), else they get "save".
+        function drawBoardPins(pins, ownBoard) {
+            pins.forEach((p) => saveCounts.set(p.id, saveCounts.get(p.id) ?? p.save_count ?? 0));
+            $('board-msg').hidden = pins.length > 0;
+            if (!pins.length) {
+                $('board-msg').replaceChildren(h('span', {}, 'nothing on this board yet'), navLink('inspo.html', { class: 'btn' }, 'find inspo'));
+            }
+            const grid = $('board-pins');
+            const onRemove = ownBoard ? async (pin, card) => {
+                const res = await toggleSave(pin, ownBoard.id);
+                if (res.error) return showNotice($('board-notice'), res.error);
+                grid._cards = grid._cards.filter((c) => c !== card);
+                layout(grid);
+                updateCount(-1);
+                showNotice($('board-notice'), `removed "${pin.title}"`, {
+                    label: 'undo',
+                    run: async () => {
+                        const back = await toggleSave(pin, ownBoard.id);
+                        if (back.error) return showNotice($('board-notice'), back.error);
+                        $('board-notice').hidden = true;
+                        addCards(grid, [pinCard(pin, { onRemove })]);
+                        updateCount(1);
+                    }
+                });
+            } : null;
+            setCards(grid, pins.map((p) => pinCard(p, ownBoard ? { onRemove } : {})));
+        }
+
+        function updateCount(delta) {
+            const c = $('board-head')._count;
+            if (!c) return;
+            c.n += delta;
+            c.span.textContent = plural(c.n, 'pin');
+            $('board-msg').hidden = c.n > 0;
+            if (c.n === 0) {
+                $('board-msg').replaceChildren(h('span', {}, 'nothing on this board yet'), navLink('inspo.html', { class: 'btn' }, 'find inspo'));
+            }
+        }
+
+        route();
     </script>
 </body>
 </html>
