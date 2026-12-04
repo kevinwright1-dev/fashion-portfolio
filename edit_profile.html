@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Profile</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=5">
     <script src="https://unpkg.com/@supabase/supabase-js@2.45.4"></script>
     <script src="config.js"></script>
-    <script src="session.js"></script>
+    <script src="session.js?v=3"></script>
     <style>
         .avatar-preview {
             display: block;
@@ -79,8 +79,8 @@
 
             <p id="status" role="status"></p>
             <div class="form-actions">
-                <button type="button" id="cancel-btn">Cancel</button>
                 <button type="submit" id="submit-btn">Save Changes</button>
+                <button type="button" id="cancel-btn">Cancel</button>
             </div>
         </form>
     </main>
@@ -201,6 +201,15 @@
 
                 for (const u of uploads) {
                     updates[u.column] = await uploadImage(u.file, u.name);
+                }
+
+                // Save whether the new background is light or dark, so every page
+                // knows whether to give its boxes a solid fill.
+                const backgroundFile = document.getElementById('background').files[0];
+                if (backgroundFile) {
+                    const localUrl = URL.createObjectURL(backgroundFile);
+                    updates.background_tone = await detectImageTone(localUrl);
+                    URL.revokeObjectURL(localUrl);
                 }
 
                 const { error: updateError } = await supabaseClient

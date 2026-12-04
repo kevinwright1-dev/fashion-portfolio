@@ -499,3 +499,77 @@ textarea.form-control {
     color: #fff;
     border-bottom-color: currentColor;
 }
+/* ==========================================================================
+   Light background images
+   session.js adds .bg-light to <html> when the background image is light.
+   The see-through boxes then get the same solid fill as the profile panels
+   (#111 with a #222 border) so the white text inside them stays readable.
+   ========================================================================== */
+html.bg-light .outfit-controls,
+html.bg-light .closet-controls,
+html.bg-light .list-wrap,
+html.bg-light .toolbar,
+html.bg-light .thread-table,
+html.bg-light .composer,
+html.bg-light .op,
+html.bg-light .reply-box,
+html.bg-light .add-item-section,
+html.bg-light .photo-drop,
+html.bg-light .landing .feature,
+html.bg-light .landing .landing-cta,
+html.bg-light .dash .home-box,
+html.bg-light .dash .stat {
+    background: #111;
+    border-color: #222;
+}
+
+/* Text and lines that sit straight on a light image (not in a box) turn black. */
+html.bg-light nav { border-bottom-color: #000; }
+html.bg-light nav a,
+html.bg-light nav a:hover,
+html.bg-light main > h2,
+html.bg-light .outfits-header h1,
+html.bg-light .closet-header h1,
+html.bg-light .add-item-title,
+html.bg-light .inspo-head h2,
+html.bg-light .forum-head h2,
+html.bg-light .dash-head h1,
+html.bg-light #hero-title,
+html.bg-light #inside-title,
+html.bg-light #cta-title,
+html.bg-light .closet-summary,
+html.bg-light .result-bar,
+html.bg-light .result-bar .link-btn,
+html.bg-light .result-count,
+html.bg-light #feed-shown,
+html.bg-light #thread-shown,
+html.bg-light .board-summary,
+html.bg-light .landing .landing-footer,
+html.bg-light .tab,
+html.bg-light .tab:hover,
+html.bg-light .tab[aria-selected="true"],
+html.bg-light .board-card,
+html.bg-light .board-card .muted {
+    color: #000;
+}
+html.bg-light .landing .landing-footer { border-top-color: #000; }
+html.bg-light .tabs { border-bottom-color: #000; }
+html.bg-light .tab[aria-selected="true"] { border-bottom-color: #000; }
+
+/* Forum thread page: the reply box gets a fill too (it has no border of its own). */
+html.bg-light .reply-compose {
+    padding: 16px;
+    background: #111;
+    border: 1px solid #222;
+}
+html.bg-light .back-link,
+html.bg-light .back-link:hover,
+html.bg-light .replies-head h2,
+html.bg-light .replies-head .sort-chip,
+html.bg-light .board-top h1,
+html.bg-light .board-top .board-byline,
+html.bg-light .board-top .profile-name-link {
+    color: #000;
+}
+html.bg-light .replies-head { border-bottom-color: #000; }
+html.bg-light .replies-head .sort-chip[aria-pressed="true"] { border-bottom-color: #000; }
