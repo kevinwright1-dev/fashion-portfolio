@@ -29,11 +29,52 @@ async function updateNav() {
     authLink.addEventListener('click', async (event) => {
         event.preventDefault();
         await supabaseClient.auth.signOut();
+        setUserBackground(null);
         window.location.reload();
     });
 }
 
 document.addEventListener('DOMContentLoaded', updateNav);
+
+// The signed-in user's background image (set on edit_profile.html) shows on every page.
+// It is cached in localStorage so it paints right away, then refreshed from the profile.
+// profile.html puts the profile owner's background on top of this when they have one.
+const USER_BG_KEY = 'klozet-user-bg';
+
+function setUserBackground(url) {
+    let style = document.getElementById('user-background');
+    if (!url) {
+        localStorage.removeItem(USER_BG_KEY);
+        style?.remove();
+        return;
+    }
+    localStorage.setItem(USER_BG_KEY, url);
+    if (!style) {
+        style = document.createElement('style');
+        style.id = 'user-background';
+        document.head.appendChild(style);
+    }
+    const safeUrl = String(url).replace(/["\\\n]/g, encodeURIComponent);
+    style.textContent = `body { background-image: url("${safeUrl}"); background-size: cover; background-position: center; background-attachment: fixed; }`;
+}
+
+setUserBackground(localStorage.getItem(USER_BG_KEY));
+
+async function refreshUserBackground() {
+    const user = await getSignedInUser();
+    if (!user) {
+        setUserBackground(null);
+        return;
+    }
+    const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('background_url')
+        .eq('id', user.id)
+        .maybeSingle();
+    if (!error) setUserBackground(data?.background_url || null);
+}
+
+document.addEventListener('DOMContentLoaded', refreshUserBackground);
 
 // Links a username to that user's profile page (profile.html?id=<user_id>).
 function profileUrl(userId) {

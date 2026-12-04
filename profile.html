@@ -4,242 +4,460 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css?v=2">
+    <script src="https://unpkg.com/@supabase/supabase-js@2.45.4"></script>
     <script src="config.js"></script>
     <script src="session.js"></script>
     <style>
-        .profile-page {
-            max-width: 800px;
-            margin: 0 auto;
+        body.has-background {
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
         }
 
-        /* Header: avatar on the left, info on the right */
-        .profile-header {
+        .profile-page {
+            max-width: 1040px;
+            margin: 0 auto;
             display: flex;
-            align-items: center;
-            gap: 2rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid #222;
+            flex-direction: column;
+            gap: 1.5rem;
         }
-        .profile-avatar {
-            width: 130px;
-            height: 130px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #333;
-            flex-shrink: 0;
-        }
-        .profile-info {
-            flex: 1;
+
+        .panel {
+            background: #111;
+            border: 1px solid #222;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
             min-width: 0;
         }
-        .name-row {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-        .name-row h1 {
+        .panel h2 {
             margin: 0;
-            font-size: 1.6rem;
-            letter-spacing: 4px;
+            font-size: 0.72rem;
+            letter-spacing: 3px;
         }
-        .edit-profile-btn {
+        .muted { color: #9a9a9a; }
+        .small-label {
+            font-size: 0.62rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #9a9a9a;
+        }
+        .empty-message {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #9a9a9a;
+        }
+
+        /* Same look as closet.html's add item button */
+        .site-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            height: 44px;
+            padding: 0 24px;
             background: #000;
             color: #fff;
             border: 1px solid #fff;
-            padding: 0.3rem 1rem;
-            font-size: 0.75rem;
-            cursor: pointer;
-            text-transform: lowercase;
-            letter-spacing: 1px;
             font-family: "Roboto Mono", monospace;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: lowercase;
             text-decoration: none;
-            display: inline-block;
+            cursor: pointer;
         }
-        .edit-profile-btn[hidden],
-        .section-header a[hidden] {
-            display: none;
+        .site-btn:hover { background: #222; }
+        .site-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* ---------- Header ---------- */
+        .profile-header {
+            background: #111;
+            border: 1px solid #222;
+            overflow: hidden;
         }
-        .edit-profile-btn:hover {
-            background: #222;
+        .profile-banner {
+            height: 160px;
+            background: #1d1d1d center / cover no-repeat;
+            border-bottom: 1px solid #222;
         }
+        .header-body {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem 1.5rem;
+            align-items: flex-start;
+            padding: 1.25rem 1.5rem 1.5rem;
+        }
+        .profile-avatar {
+            width: 116px;
+            height: 116px;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #1d1d1d;
+            border: 4px solid #111;
+            box-shadow: 0 0 0 1px #262626;
+        }
+        .profile-header.with-banner .header-body { padding-top: 0; }
+        .profile-header.with-banner .profile-avatar { margin-top: -52px; }
+        .header-info {
+            flex: 999 1 300px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .profile-header.with-banner .header-info { padding-top: 1.25rem; }
+        .name-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem 1rem;
+        }
+        .name-row h1 {
+            margin: 0;
+            text-align: left;
+            font-size: 1.6rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+        }
+        #bio {
+            margin: 0;
+            max-width: 56ch;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 1.25rem;
+            font-size: 0.75rem;
+            color: #9a9a9a;
+        }
+        .counts {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-top: 1px solid #222;
+        }
+        .count {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.85rem 0.25rem;
+        }
+        .count + .count { border-left: 1px solid #222; }
+        .count strong { font-size: 1.2rem; font-weight: 400; }
+        .count span {
+            font-size: 0.62rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #9a9a9a;
+        }
+
+        /* ---------- Tabs ---------- */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 2rem;
+            border-bottom: 1px solid #222;
+        }
+        .tab {
+            min-height: 44px;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            color: #9a9a9a;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+        .tab:hover { background: transparent; color: #fff; }
+        .tab[aria-selected="true"] {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+
+        /* ---------- Overview ---------- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 1.5rem 1rem;
+        }
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 0;
+        }
+        .stat-value { font-size: 1.6rem; line-height: 1; }
+        .stat-label { font-size: 0.68rem; color: #9a9a9a; }
+        .stat-sub {
+            font-size: 0.68rem;
+            min-height: 1.1em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .overview-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+        .overview-side {
+            flex: 1 1 240px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .overview-main {
+            flex: 999 1 520px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+        .bar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .bar-row-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            font-size: 0.78rem;
+        }
+        .bar-track { height: 2px; background: #262626; }
+        .bar-fill { height: 2px; background: #fff; }
+
+        .colour-bar {
+            display: flex;
+            height: 10px;
+            overflow: hidden;
+        }
+        .colour-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem 1.1rem;
+            font-size: 0.72rem;
+            color: #9a9a9a;
+        }
+        .colour-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .colour-legend i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px #262626;
+        }
+
+        /* The wall */
+        .wall-form {
+            display: flex;
+            gap: 0.5rem;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            border: 0;
+        }
+        .wall-form input {
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            margin: 0;
+            box-sizing: border-box;
+            font-size: 0.82rem;
+        }
+        .wall-list { display: flex; flex-direction: column; }
+        .wall-post {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.9rem 0;
+            border-top: 1px solid #222;
+        }
+        .wall-avatar {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #1d1d1d;
+        }
+        .wall-copy {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .wall-meta {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            font-size: 0.72rem;
+            color: #9a9a9a;
+        }
+        .wall-meta a { color: #fff; }
+        .wall-body {
+            margin: 0;
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+        .wall-delete {
+            margin-left: auto;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            color: #9a9a9a;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+        .wall-delete:hover { background: transparent; color: #e05555; }
+        .wall-status:empty { display: none; }
+        .wall-status { margin: 0; font-size: 0.75rem; color: #9a9a9a; }
+
+        /* ---------- Outfits / klozet / inspo tabs ---------- */
+        .tab-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .featured-strip {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            padding: 0.75rem;
+            background: #111;
+            border: 1px solid #222;
+            color: #fff;
+            text-decoration: none;
+        }
+        .featured-strip:hover { border-color: #3a3a3a; }
+        .featured-strip img {
+            width: 96px;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #1d1d1d;
+        }
+        .featured-copy {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .featured-title { font-size: 0.95rem; }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        .card-grid.items { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+        .tile {
+            display: flex;
+            flex-direction: column;
+            background: #111;
+            border: 1px solid #222;
+            overflow: hidden;
+            color: #fff;
+            text-decoration: none;
+        }
+        a.tile:hover { border-color: #3a3a3a; }
+        .tile img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            background: #1d1d1d;
+        }
+        .card-grid.items .tile img {
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+        }
+        .tile-body {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.55rem 0.7rem;
+            font-size: 0.75rem;
+        }
+        .tile-body span:first-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .tile-body span + span {
+            color: #9a9a9a;
+            flex-shrink: 0;
+        }
+        .load-more { align-self: center; }
+
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 1.25rem;
+        }
+        .board-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            color: #fff;
+            text-decoration: none;
+        }
+        .board-cover {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 3px;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            border: 1px solid #222;
+        }
+        .board-card:hover .board-cover { border-color: #555; }
+        .board-cover div { background: #1d1d1d center / cover no-repeat; }
+        .board-info {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.78rem;
+        }
+        .board-info svg { margin-left: auto; }
+
         .log-in-btn {
             background: #000;
             color: #fff;
             border: 1px solid #fff;
             padding: 0.7rem 2rem;
             font-size: 0.833333rem;
-            line-height: normal;
             cursor: pointer;
             text-transform: lowercase;
             letter-spacing: 1px;
-            font-family: "Roboto Mono", monospace;
             text-decoration: none;
             display: inline-block;
         }
 
-        /* Stats sit inline under the name */
-        .stats-row {
-            display: flex;
-            gap: 1.5rem;
-            margin-top: 0.8rem;
-            flex-wrap: wrap;
-        }
-        .stat-box {
-            display: flex;
-            align-items: baseline;
-            gap: 0.4rem;
-        }
-        .stat-box h3 {
-            margin: 0;
-            font-size: 1.2rem;
-            font-weight: 400;
-        }
-        .stat-box p {
-            margin: 0;
-            font-size: 0.7rem;
-            color: #666;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-        #desc {
-            margin: 0.8rem 0 0.3rem;
-            font-size: 0.85rem;
-            color: #999;
-        }
-        #member-since {
-            margin: 0;
-            font-size: 0.7rem;
-            color: #666;
-        }
-
-        /* Section titles with a "view all" link on the right */
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            margin: 2.5rem 0 1rem;
-        }
-        .section-header h2 {
-            margin: 0;
-            font-size: 0.85rem;
-        }
-        .section-header a {
-            font-size: 0.75rem;
-            color: #999;
-            text-decoration: none;
-            letter-spacing: 1px;
-        }
-        .section-header a:hover {
-            color: #fff;
-        }
-        /* Fixed column counts instead of the auto-fill from style.css */
-        .gallery.outfits-grid {
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-        }
-        .gallery.closet-grid {
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-        }
-
-        .gallery .card img {
-            object-fit: contain;
-        }
-
-        /* Breakdowns: two boxes side by side */
-        .breakdowns-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-top: 2.5rem;
-        }
-        .breakdowns-box {
-            background: #111;
-            border: 1px solid #222;
-            padding: 1rem;
-        }
-        .breakdowns-box h2 {
-            font-size: 0.75rem;
-            margin-bottom: 1rem;
-        }
-
-        .breakdown-row {
-            margin-bottom: 0.6rem;
-        }
-        .breakdown-label {
-            margin: 0 0 0.2rem;
-            font-size: 0.75rem;
-            color: #999;
-        }
-        .breakdown-bar {
-            height: 4px;
-            background: #fff;
-        }
-        .brand-line {
-            margin: 0;
-            font-size: 0.8rem;
-            color: #ccc;
-            line-height: 2;
-        }
-
-        .featured-card {
-            display: grid;
-            grid-template-columns: 1.1fr 1fr;
-            gap: 1.5rem;
-            align-items: center;
-            background: #111;
-            border: 1px solid #222;
-            padding: 1rem;
-            cursor: pointer;
-            transition: border-color 0.2s ease;
-        }
-        .featured-card:hover {
-            border-color: #3a3a3a;
-        }
-        .featured-card img {
-            width: 100%;
-            height: 320px;
-            object-fit: contain;
-            display: block;
-        }
-        .featured-label {
-            margin: 0;
-            font-size: 0.7rem;
-            color: #666;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-        .featured-title {
-            margin: 0.3rem 0 0;
-            font-size: 1.1rem;
-        }
-        .featured-desc {
-            margin: 0.6rem 0 0;
-            font-size: 0.8rem;
-            color: #999;
-        }
-        .featured-votes {
-            margin: 1rem 0 0;
-            font-size: 0.9rem;
-        }
-
-        /* Phones: stack the header and shrink the grids */
         @media (max-width: 600px) {
-            .profile-header {
-                flex-direction: column;
-                text-align: center;
-            }
-            .name-row,
-            .stats-row {
-                justify-content: center;
-            }
-            .gallery.outfits-grid,
-            .gallery.closet-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .header-body { padding-left: 1rem; padding-right: 1rem; }
+            .profile-banner { height: 120px; }
+            .count strong { font-size: 1rem; }
+            .count span { letter-spacing: 1px; font-size: 0.58rem; }
+            .tabs { gap: 0 1.25rem; }
         }
     </style>
 </head>
@@ -255,119 +473,212 @@
     </nav>
 
     <main class="profile-page" id="profile-content">
-        <div class="profile-header">
-            <img id="avatar" class="profile-avatar" src="" alt="Avatar">
-            <div class="profile-info">
-                <div class="name-row">
-                    <h1 id="username">@username</h1>
-                    <a href="edit_profile.html" class="edit-profile-btn" id="edit-profile-btn" hidden>edit profile</a>
-                </div>
-                <div class="stats-row">
-                    <div class="stat-box">
-                        <h3 id="closet-count">0</h3>
-                        <p>items</p>
+        <!-- HEADER -->
+        <section class="profile-header" id="profile-header" aria-label="profile">
+            <div class="profile-banner" id="banner" hidden></div>
+            <div class="header-body">
+                <img id="avatar" class="profile-avatar" src="pics/default-avatar.jpg" alt="">
+                <div class="header-info">
+                    <div class="name-row">
+                        <h1 id="username">&nbsp;</h1>
+                        <div id="header-actions"></div>
                     </div>
-                    <div class="stat-box">
-                        <h3 id="outfit-count">0</h3>
-                        <p>outfits</p>
-                    </div>
-                    <div class="stat-box">
-                        <h3 id="forum-posts-count">0</h3>
-                        <p>forum posts</p>
+                    <p id="bio" hidden></p>
+                    <div class="meta-row">
+                        <span id="location" hidden></span>
+                        <span id="joined"></span>
                     </div>
                 </div>
-                <p id="desc"></p>
-                <p id="member-since">member since:</p>
+            </div>
+            <div class="counts">
+                <div class="count"><strong id="followers-count">0</strong><span>followers</span></div>
+                <div class="count"><strong id="following-count">0</strong><span>following</span></div>
+                <div class="count"><strong id="items-count">0</strong><span>items</span></div>
+                <div class="count"><strong id="outfits-count">0</strong><span>outfits</span></div>
+            </div>
+        </section>
+
+        <!-- TABS -->
+        <div class="tabs" role="tablist" aria-label="profile sections">
+            <button type="button" class="tab" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview">overview</button>
+            <button type="button" class="tab" role="tab" id="tab-outfits" data-tab="outfits" aria-controls="panel-outfits">outfits</button>
+            <button type="button" class="tab" role="tab" id="tab-klozet" data-tab="klozet" aria-controls="panel-klozet">klozet</button>
+            <button type="button" class="tab" role="tab" id="tab-inspo" data-tab="inspo" aria-controls="panel-inspo">inspo</button>
+        </div>
+
+        <!-- OVERVIEW -->
+        <div class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+            <section class="panel" aria-labelledby="stats-title">
+                <h2 id="stats-title">stats</h2>
+                <div class="stats-grid">
+                    <div class="stat"><span class="stat-value" id="stat-value">-</span><span class="stat-label">closet value</span><span class="stat-sub"></span></div>
+                    <div class="stat"><span class="stat-value" id="stat-max">-</span><span class="stat-label">most expensive</span><span class="stat-sub" id="stat-max-item"></span></div>
+                    <div class="stat"><span class="stat-value" id="stat-avg">-</span><span class="stat-label">avg item price</span><span class="stat-sub"></span></div>
+                    <!-- MOST WEARS: stashed until wear tracking (wear_logs) exists
+                    <div class="stat"><span class="stat-value" id="stat-wears">-</span><span class="stat-label">most wears</span><span class="stat-sub" id="stat-wears-item"></span></div>
+                    END MOST WEARS -->
+                </div>
+            </section>
+
+            <div class="overview-columns">
+                <div class="overview-side">
+                    <section class="panel" aria-labelledby="breakdown-title">
+                        <h2 id="breakdown-title">klozet breakdown</h2>
+                        <div class="bar-group">
+                            <span class="small-label">by category</span>
+                            <div class="bar-group" id="category-bars"></div>
+                        </div>
+                        <div class="bar-group">
+                            <span class="small-label">top brands</span>
+                            <div class="bar-group" id="brand-bars"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="overview-main">
+                    <section class="panel" aria-labelledby="dna-title">
+                        <h2 id="dna-title">style dna</h2>
+                        <div class="colour-bar" id="colour-bar" role="img"></div>
+                        <div class="colour-legend" id="colour-legend"></div>
+                    </section>
+
+                    <section class="panel" aria-labelledby="wall-title">
+                        <h2 id="wall-title">the wall</h2>
+                        <form class="wall-form" id="wall-form" hidden>
+                            <input type="text" id="wall-input" maxlength="300" placeholder="say something" aria-label="write on the wall" autocomplete="off">
+                            <button type="submit" class="site-btn" id="wall-submit">post</button>
+                        </form>
+                        <p class="wall-status" id="wall-login" hidden><a href="#" id="wall-login-link">log in</a> to post on the wall</p>
+                        <p class="wall-status" id="wall-status" role="status"></p>
+                        <div class="wall-list" id="wall-list"></div>
+                    </section>
+                </div>
             </div>
         </div>
 
-        <div class="section-header">
-            <h2>featured outfit</h2>
-            <a>top upvoted</a>
+        <!-- OUTFITS -->
+        <div class="tab-panel" id="panel-outfits" role="tabpanel" aria-labelledby="tab-outfits" hidden>
+            <a class="featured-strip" id="featured" hidden></a>
+            <div class="card-grid" id="outfit-grid"></div>
+            <button type="button" class="site-btn load-more" id="outfits-more" hidden>load more</button>
         </div>
-        <div id="featured-gallery"></div>
 
-        <div class="section-header">
-            <h2>recent outfits</h2>
-            <a href="outfits.html" class="own-only" hidden>view all →</a>
+        <!-- KLOZET -->
+        <div class="tab-panel" id="panel-klozet" role="tabpanel" aria-labelledby="tab-klozet" hidden>
+            <!-- TOP 10: stashed until outfit tagging is done. The 10 items used most in outfits (from outfit_items),
+                 shown as a strip of squares above the grid.
+            <section class="panel" aria-labelledby="top-title">
+                <h2 id="top-title">top 10</h2>
+                <div id="top-items"></div>
+            </section>
+            END TOP 10 -->
+            <div class="card-grid items" id="item-grid"></div>
+            <button type="button" class="site-btn load-more" id="items-more" hidden>load more</button>
         </div>
-        <div class="gallery outfits-grid" id="recent-outfits-gallery"></div>
 
-        <div class="section-header">
-            <h2>recent klozet</h2>
-            <a href="closet.html" class="own-only" hidden>view all →</a>
-        </div>
-        <div class="gallery closet-grid" id="recent-closet-gallery"></div>
-
-        <div class="breakdowns-row">
-            <div class="breakdowns-box">
-                <h2>klozet breakdown</h2>
-                <div id="category-breakdown"></div>
-            </div>
-            <div class="breakdowns-box">
-                <h2>top brands</h2>
-                <div id="top-brands"></div>
-            </div>
+        <!-- INSPO -->
+        <div class="tab-panel" id="panel-inspo" role="tabpanel" aria-labelledby="tab-inspo" hidden>
+            <div class="board-grid" id="board-grid"></div>
         </div>
     </main>
 
-    <div id="profile-login-prompt" style="text-align:center; padding: 4rem 2rem; color: #666" hidden>
+    <div id="profile-login-prompt" style="text-align:center; padding: 4rem 2rem; color: #9a9a9a" hidden>
         <p>Log in to see profile</p>
         <a href="auth.html?redirect=profile.html" class="log-in-btn">log in</a>
     </div>
-</body>
+
 <script>
-    const usernameEl = document.getElementById("username");
-    const avatarEl = document.getElementById("avatar");
-    const descEl = document.getElementById("desc");
-    const memberSinceEl = document.getElementById("member-since");
-    const closetCountEl = document.getElementById("closet-count");
-    const outfitCountEl = document.getElementById("outfit-count");
-    const forumPostsCountEl = document.getElementById("forum-posts-count");
+    const OUTFIT_PAGE = 12;
+    const ITEM_PAGE = 24;
+    const TABS = ['overview', 'outfits', 'klozet', 'inspo'];
+
+    const SWATCH = {
+        black: '#000000', white: '#f5f5f5', grey: '#8a8a8a', navy: '#1d2b4f',
+        blue: '#3b6fd1', green: '#2f7a4a', olive: '#6b6b2e', brown: '#6b4426',
+        tan: '#c4a27a', cream: '#ede3cc', red: '#b8302f', pink: '#e59ab4',
+        purple: '#6d4aa8', yellow: '#e6c440', orange: '#e07b2e',
+        multi: 'conic-gradient(#d33, #e8c040, #3a9a5a, #2f6fd1, #9a4fc9, #d33)'
+    };
+    const CATEGORY_LABEL = {
+        tops: 'tops', bottoms: 'bottoms', outwear: 'outerwear', outerwear: 'outerwear',
+        shoes: 'shoes', accessories: 'accessories', other: 'other'
+    };
+
     let currentUser = null;
-    // Whose profile we're showing: ?id=<user_id> in the URL, or the signed-in user.
-    let profileUserId = null;
+    let profileUserId = null;     // whose profile: ?id=<user_id>, or the signed-in user
+    let profile = null;
+    let items = [];               // every clothing item of this profile (stats, breakdown, klozet tab)
+    let itemsShown = 0;
+    let outfitPage = 0;
+    let following = false;
+    const loadedTabs = new Set();
 
+    const $ = (id) => document.getElementById(id);
 
-    async function loadProfile(){
-
-
-        const { data: profile, error } = await supabaseClient
-            .from('profiles')
-            .select('*')
-            .eq('id', profileUserId)
-            .maybeSingle();
-
-        if (error) { console.error(error); return false; }
-        if (!profile) { usernameEl.textContent = 'profile not found'; return false; }
-
-        document.title = `@${profile.username} - Profile`;
-
-
-        usernameEl.textContent = `@${profile.username}`;
-        avatarEl.src = profile.avatar_url||'pics/default-avatar.jpg';
-        descEl.textContent = profile.bio || 'no bio yet';
-        memberSinceEl.textContent = `member since: ${new Date(profile.created_at).toLocaleDateString()}`;
-        return true;
-
+    function isOwnProfile() {
+        return !!currentUser && currentUser.id === profileUserId;
     }
 
-    function tally(items, field) {
+    function cssUrl(url) {
+        return `url("${String(url).replace(/["\\\n]/g, encodeURIComponent)}")`;
+    }
+
+    function money(n) {
+        return '$' + n.toLocaleString('en-US', {
+            minimumFractionDigits: n % 1 ? 2 : 0,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function priceOf(item) {
+        if (item.price === null || item.price === undefined || item.price === '') return null;
+        const n = parseFloat(item.price);
+        return Number.isFinite(n) ? n : null;
+    }
+
+    function colorsOf(item) {
+        if (Array.isArray(item.color)) return item.color.filter(Boolean).map((c) => String(c).toLowerCase());
+        if (typeof item.color === 'string' && item.color.trim()) {
+            return item.color.split(',').map((c) => c.trim().toLowerCase()).filter(Boolean);
+        }
+        return [];
+    }
+
+    function tally(values) {
         const counts = {};
-        for (const item of items) {
-            const value = (item[field] || '').trim().toLowerCase();
-            if (!value) continue;
-            counts[value] = (counts[value] || 0) + 1;
+        for (const v of values) {
+            if (!v) continue;
+            counts[v] = (counts[v] || 0) + 1;
         }
         return Object.entries(counts).sort((a, b) => b[1] - a[1]);
     }
-    
-    async function countRows(table, column) {
+
+    function timeAgo(iso) {
+        const then = new Date(iso);
+        const mins = Math.floor((Date.now() - then) / 60000);
+        if (mins < 1) return 'now';
+        if (mins < 60) return `${mins}m`;
+        const hours = Math.floor(mins / 60);
+        if (hours < 24) return `${hours}h`;
+        const days = Math.floor(hours / 24);
+        if (days < 7) return `${days}d`;
+        const opts = { month: 'short', day: 'numeric' };
+        if (then.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+        return then.toLocaleDateString('en-US', opts).toLowerCase();
+    }
+
+    function emptyMessage(text) {
+        const p = document.createElement('p');
+        p.className = 'empty-message';
+        p.textContent = text;
+        return p;
+    }
+
+    async function countRows(table, column, value) {
         const { count, error } = await supabaseClient
             .from(table)
             .select('*', { count: 'exact', head: true })
-            .eq(column, profileUserId);
-
+            .eq(column, value);
         if (error) {
             console.error(`count failed for ${table}:`, error);
             return 0;
@@ -375,57 +686,332 @@
         return count ?? 0;
     }
 
-    function makeCard(item, type) {
-        const card = document.createElement('div');
-        card.className = 'card';
+    /* ---------- Header ---------- */
 
-        const img = document.createElement('img');
-        img.src = item.img_url;
-        img.alt = item.title;
-        img.loading = 'lazy';
+    async function loadProfile() {
+        const { data, error } = await supabaseClient
+            .from('profiles')
+            .select('*')
+            .eq('id', profileUserId)
+            .maybeSingle();
 
-        const body = document.createElement('div');
-        body.className = 'card-body';
+        if (error) { console.error(error); return false; }
+        if (!data) { $('username').textContent = 'profile not found'; return false; }
+        profile = data;
 
-        const header = document.createElement('div');
-        header.className = 'card-header';
+        document.title = `@${profile.username} - Profile`;
+        $('username').textContent = `@${profile.username}`;
+        $('avatar').src = profile.avatar_url || 'pics/default-avatar.jpg';
+        $('avatar').alt = `@${profile.username}'s avatar`;
 
-        const h3 = document.createElement('h3');
-        h3.textContent = item.title;
+        $('bio').textContent = profile.bio || '';
+        $('bio').hidden = !profile.bio;
+        $('location').textContent = profile.location || '';
+        $('location').hidden = !profile.location;
+        $('joined').textContent = 'joined ' + new Date(profile.created_at)
+            .toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+            .toLowerCase();
 
-        let meta;
+        const showBanner = profile.show_banner !== false && !!profile.banner_url;
+        $('banner').hidden = !showBanner;
+        $('profile-header').classList.toggle('with-banner', showBanner);
+        if (showBanner) $('banner').style.backgroundImage = cssUrl(profile.banner_url);
 
-        if (type === 'outfit') {
-            meta = document.createElement('span');
-            meta.className = 'card-author';
-            meta.textContent = `▲ ${item.upvotes || 0}`;
-        } else if (type === 'clothing_item') {
-            meta = document.createElement('span');
-            meta.className = 'card-author';
-            meta.textContent = item.brand || 'no brand';
+        if (profile.background_url) {
+            document.body.classList.add('has-background');
+            document.body.style.backgroundImage = cssUrl(profile.background_url);
         }
-
-        header.append(h3, ...(meta ? [meta] : []));
-        body.append(header);
-        card.append(img, body);
-        return card;
+        return true;
     }
 
-    async function loadStats() {
-        const [itemCount, outfitCount, threadCount] = await Promise.all([
-            countRows('clothing_items', 'user_id'),
-            countRows('outfits', 'user_id'),
-            countRows('threads', 'user_id')
-        ]);
+    function renderHeaderActions() {
+        const box = $('header-actions');
+        if (isOwnProfile()) {
+            const edit = document.createElement('a');
+            edit.href = 'edit_profile.html';
+            edit.className = 'site-btn';
+            edit.textContent = 'edit profile';
+            box.replaceChildren(edit);
+            return;
+        }
+        if (!currentUser) {
+            const login = document.createElement('a');
+            login.href = `auth.html?redirect=${encodeURIComponent('profile.html')}`;
+            login.className = 'site-btn';
+            login.textContent = 'follow';
+            box.replaceChildren(login);
+            return;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'site-btn';
+        btn.id = 'follow-btn';
+        btn.addEventListener('click', toggleFollow);
+        box.replaceChildren(btn);
+        updateFollowButton();
+    }
 
-        closetCountEl.textContent = itemCount;
-        outfitCountEl.textContent = outfitCount;
-        forumPostsCountEl.textContent = threadCount;
+    function updateFollowButton() {
+        const btn = $('follow-btn');
+        if (!btn) return;
+        btn.textContent = following ? 'following' : 'follow';
+        btn.setAttribute('aria-pressed', String(following));
+    }
+
+    async function loadFollowState() {
+        if (!currentUser || isOwnProfile()) return;
+        const { data, error } = await supabaseClient
+            .from('follows')
+            .select('follower_id')
+            .eq('follower_id', currentUser.id)
+            .eq('following_id', profileUserId)
+            .maybeSingle();
+        if (error) { console.error(error); return; }
+        following = !!data;
+        updateFollowButton();
+    }
+
+    async function toggleFollow() {
+        const btn = $('follow-btn');
+        btn.disabled = true;
+        const countEl = $('followers-count');
+        const count = parseInt(countEl.textContent, 10) || 0;
+
+        const { error } = following
+            ? await supabaseClient.from('follows').delete()
+                .eq('follower_id', currentUser.id).eq('following_id', profileUserId)
+            : await supabaseClient.from('follows').insert({ follower_id: currentUser.id, following_id: profileUserId });
+
+        btn.disabled = false;
+        if (error) { console.error(error); return; }
+        following = !following;
+        countEl.textContent = Math.max(0, count + (following ? 1 : -1));
+        updateFollowButton();
+    }
+
+    async function loadCounts() {
+        const [followers, followingCount, outfits] = await Promise.all([
+            countRows('follows', 'following_id', profileUserId),
+            countRows('follows', 'follower_id', profileUserId),
+            countRows('outfits', 'user_id', profileUserId)
+        ]);
+        $('followers-count').textContent = followers;
+        $('following-count').textContent = followingCount;
+        $('outfits-count').textContent = outfits;
+    }
+
+    /* ---------- Overview ---------- */
+
+    async function loadItems() {
+        const { data, error } = await supabaseClient
+            .from('clothing_items')
+            .select('*')
+            .eq('user_id', profileUserId)
+            .order('created_at', { ascending: false });
+        if (error) { console.error(error); items = []; }
+        else items = data || [];
+        $('items-count').textContent = items.length;
+    }
+
+    function renderStats() {
+        const priced = items.filter((item) => priceOf(item) !== null);
+        if (!priced.length) return;
+
+        const total = priced.reduce((sum, item) => sum + priceOf(item), 0);
+        const top = priced.reduce((a, b) => (priceOf(b) > priceOf(a) ? b : a));
+
+        $('stat-value').textContent = money(Math.round(total));
+        $('stat-max').textContent = money(priceOf(top));
+        $('stat-max-item').textContent = top.title || '';
+        $('stat-avg').textContent = money(Math.round(total / priced.length));
+    }
+
+    function barRow(name, count, max) {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+
+        const topLine = document.createElement('div');
+        topLine.className = 'bar-row-top';
+        const label = document.createElement('span');
+        label.textContent = name;
+        const num = document.createElement('span');
+        num.className = 'muted';
+        num.textContent = count;
+        topLine.append(label, num);
+
+        const track = document.createElement('div');
+        track.className = 'bar-track';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.width = `${(count / max) * 100}%`;
+        track.append(fill);
+
+        row.append(topLine, track);
+        return row;
+    }
+
+    function renderBreakdown() {
+        const catEl = $('category-bars');
+        const brandEl = $('brand-bars');
+        if (!items.length) {
+            catEl.replaceChildren(emptyMessage('no items yet'));
+            brandEl.replaceChildren(emptyMessage('no items yet'));
+            return;
+        }
+
+        const categories = tally(items.map((item) => {
+            const c = String(item.category || '').trim().toLowerCase();
+            return CATEGORY_LABEL[c] || c;
+        }));
+        catEl.replaceChildren(...categories.map(([name, n]) => barRow(name, n, categories[0][1])));
+
+        const brands = tally(items.map((item) => String(item.brand || '').trim().toLowerCase())).slice(0, 3);
+        brandEl.replaceChildren(...(brands.length
+            ? brands.map(([name, n]) => barRow(name, n, brands[0][1]))
+            : [emptyMessage('no brands added')]));
+    }
+
+    function renderDna() {
+        const bar = $('colour-bar');
+        const legend = $('colour-legend');
+        const colours = tally(items.flatMap(colorsOf)).slice(0, 5);
+        if (!colours.length) {
+            bar.hidden = true;
+            bar.removeAttribute('aria-label');
+            legend.replaceChildren(emptyMessage('add colours to your items to see this'));
+            return;
+        }
+
+        const total = colours.reduce((sum, [, n]) => sum + n, 0);
+        const parts = colours.map(([name, n]) => ({ name, pct: Math.round((n / total) * 100) }));
+        bar.hidden = false;
+        bar.setAttribute('aria-label', 'top colours: ' + parts.map((p) => `${p.name} ${p.pct}%`).join(', '));
+        bar.replaceChildren(...parts.map((p) => {
+            const seg = document.createElement('div');
+            seg.style.flex = `${p.pct} 1 0`;
+            seg.style.background = SWATCH[p.name] || '#555';
+            seg.title = `${p.name} ${p.pct}%`;
+            return seg;
+        }));
+        legend.replaceChildren(...parts.map((p) => {
+            const span = document.createElement('span');
+            const dot = document.createElement('i');
+            dot.setAttribute('aria-hidden', 'true');
+            dot.style.background = SWATCH[p.name] || '#555';
+            span.append(dot, p.name);
+            return span;
+        }));
+    }
+
+    /* ---------- The wall ---------- */
+
+    async function loadWall() {
+        const { data, error } = await supabaseClient
+            .from('profile_wall')
+            .select('id, body, created_at, author_id, author:profiles!profile_wall_author_id_fkey(username, avatar_url)')
+            .eq('profile_id', profileUserId)
+            .order('created_at', { ascending: false })
+            .limit(50);
+
+        const list = $('wall-list');
+        if (error) {
+            console.error(error);
+            list.replaceChildren(emptyMessage('could not load the wall'));
+            return;
+        }
+        list.replaceChildren(...(data.length ? data.map(wallPost) : [emptyMessage('nothing here yet')]));
+    }
+
+    function wallPost(post) {
+        const row = document.createElement('div');
+        row.className = 'wall-post';
+
+        const avatar = document.createElement('img');
+        avatar.className = 'wall-avatar';
+        avatar.src = post.author?.avatar_url || 'pics/default-avatar.jpg';
+        avatar.alt = '';
+        avatar.loading = 'lazy';
+
+        const copy = document.createElement('div');
+        copy.className = 'wall-copy';
+
+        const meta = document.createElement('div');
+        meta.className = 'wall-meta';
+        const name = document.createElement('span');
+        name.append('@', makeProfileLink(post.author?.username || 'deleted', post.author_id));
+        const when = document.createElement('span');
+        when.textContent = timeAgo(post.created_at);
+        meta.append(name, when);
+
+        if (currentUser && (currentUser.id === post.author_id || isOwnProfile())) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'wall-delete';
+            del.textContent = 'delete';
+            del.addEventListener('click', () => deleteWallPost(post.id, row));
+            meta.append(del);
+        }
+
+        const body = document.createElement('p');
+        body.className = 'wall-body';
+        body.textContent = post.body;
+
+        copy.append(meta, body);
+        row.append(avatar, copy);
+        return row;
+    }
+
+    async function postToWall(event) {
+        event.preventDefault();
+        const input = $('wall-input');
+        const body = input.value.trim();
+        if (!body) return;
+
+        $('wall-submit').disabled = true;
+        $('wall-status').textContent = '';
+        const { error } = await supabaseClient
+            .from('profile_wall')
+            .insert({ profile_id: profileUserId, author_id: currentUser.id, body });
+        $('wall-submit').disabled = false;
+
+        if (error) {
+            console.error(error);
+            $('wall-status').textContent = 'could not post. try again.';
+            return;
+        }
+        input.value = '';
+        await loadWall();
+    }
+
+    async function deleteWallPost(id, row) {
+        if (!confirm('Delete this post?')) return;
+        const { error } = await supabaseClient.from('profile_wall').delete().eq('id', id);
+        if (error) {
+            console.error(error);
+            $('wall-status').textContent = 'could not delete. try again.';
+            return;
+        }
+        row.remove();
+        if (!$('wall-list').children.length) $('wall-list').replaceChildren(emptyMessage('nothing here yet'));
+    }
+
+    function setUpWall() {
+        if (currentUser) {
+            $('wall-form').hidden = false;
+            $('wall-form').addEventListener('submit', postToWall);
+        } else {
+            $('wall-login').hidden = false;
+            $('wall-login-link').href = `auth.html?redirect=${encodeURIComponent('profile.html')}`;
+        }
+    }
+
+    /* ---------- Outfits tab ---------- */
+
+    function outfitUrl(outfit) {
+        return `outfits.html?outfit=${encodeURIComponent(outfit.id)}`;
     }
 
     async function loadFeatured() {
-        const container = document.getElementById('featured-gallery');
-
         const { data: outfit, error } = await supabaseClient
             .from('outfits')
             .select('*')
@@ -433,188 +1019,254 @@
             .order('upvotes', { ascending: false, nullsFirst: false })
             .limit(1)
             .maybeSingle();
-
         if (error) { console.error(error); return; }
+        if (!outfit) return;
 
-        if (!outfit) {
-            const empty = document.createElement('p');
-            empty.className = 'empty-message';
-            empty.textContent = isOwnProfile()
-                ? 'no outfits yet — post one to feature it here'
-                : 'no outfits yet';
-            container.replaceChildren(empty);
-            return;
-        }
-
-        const card = document.createElement('div');
-        card.className = 'featured-card';
+        const strip = $('featured');
+        strip.href = outfitUrl(outfit);
 
         const img = document.createElement('img');
         img.src = outfit.img_url;
-        img.alt = outfit.title || 'featured outfit';
+        img.alt = '';
 
-        const info = document.createElement('div');
-        info.className = 'featured-info';
-
-        const label = document.createElement('p');
-        label.className = 'featured-label';
-        label.textContent = 'outfit';
-
-        const title = document.createElement('p');
+        const copy = document.createElement('div');
+        copy.className = 'featured-copy';
+        const label = document.createElement('span');
+        label.className = 'small-label';
+        label.textContent = 'featured';
+        const title = document.createElement('span');
         title.className = 'featured-title';
         title.textContent = outfit.title || 'untitled';
-
-        info.append(label, title);
-
-        if (outfit.description) {
-            const desc = document.createElement('p');
-            desc.className = 'featured-desc';
-            desc.textContent = outfit.description;
-            info.append(desc);
-        }
-
-        if (outfit.location) {
-            const loc = document.createElement('p');
-            loc.className = 'featured-desc';
-            loc.textContent = outfit.location;
-            info.append(loc);
-        }
-
-        const votes = document.createElement('p');
-        votes.className = 'featured-votes';
+        const votes = document.createElement('span');
+        votes.className = 'muted';
         votes.textContent = `▲ ${outfit.upvotes || 0}`;
-        info.append(votes);
+        copy.append(label, title, votes);
 
-        card.append(img, info);
-        container.replaceChildren(card);
+        strip.replaceChildren(img, copy);
+        strip.hidden = false;
     }
 
-    async function loadRecent() {
-        const container = document.getElementById('recent-outfits-gallery');
+    function outfitTile(outfit) {
+        const tile = document.createElement('a');
+        tile.className = 'tile';
+        tile.href = outfitUrl(outfit);
 
-        const { data: outfits, error } = await supabaseClient
+        const img = document.createElement('img');
+        img.src = outfit.img_url;
+        img.alt = outfit.title || 'outfit';
+        img.loading = 'lazy';
+
+        const body = document.createElement('div');
+        body.className = 'tile-body';
+        const title = document.createElement('span');
+        title.textContent = outfit.title || 'untitled';
+        const votes = document.createElement('span');
+        votes.textContent = `▲ ${outfit.upvotes || 0}`;
+        body.append(title, votes);
+
+        tile.append(img, body);
+        return tile;
+    }
+
+    async function loadOutfitPage() {
+        const from = outfitPage * OUTFIT_PAGE;
+        const { data, error, count } = await supabaseClient
             .from('outfits')
-            .select('*')
+            .select('*', { count: 'exact' })
             .eq('user_id', profileUserId)
-            .order('created_at', { ascending: false})
-            .limit(3);
+            .order('created_at', { ascending: false })
+            .range(from, from + OUTFIT_PAGE - 1);
 
-        if (error) { console.error(error); return; }
-
-        if (outfits.length === 0) {
-            const empty = document.createElement('p');
-            empty.textContent = 'no outfits yet';
-            empty.style.color = '#666';
-            container.replaceChildren(empty);
+        const grid = $('outfit-grid');
+        if (error) {
+            console.error(error);
+            if (!outfitPage) grid.replaceChildren(emptyMessage('could not load outfits'));
             return;
         }
-
-        container.replaceChildren(...outfits.map((outfit) => makeCard(outfit, 'outfit')));
+        if (!outfitPage && !data.length) {
+            grid.replaceChildren(emptyMessage(isOwnProfile() ? 'no outfits yet. post one from the outfits page' : 'no outfits yet'));
+        } else {
+            grid.append(...data.map(outfitTile));
+        }
+        outfitPage += 1;
+        $('outfits-more').hidden = (count ?? 0) <= outfitPage * OUTFIT_PAGE;
     }
 
-    async function loadCloset() {
-        const container = document.getElementById('recent-closet-gallery');
+    /* ---------- Klozet tab ---------- */
 
-        const { data: items, error } = await supabaseClient
-            .from('clothing_items')
-            .select('*')
+    function itemTile(item) {
+        // Your own items open your klozet; nobody else has a klozet page to open yet.
+        const tile = document.createElement(isOwnProfile() ? 'a' : 'div');
+        tile.className = 'tile';
+        if (isOwnProfile()) tile.href = 'closet.html';
+
+        const img = document.createElement('img');
+        img.src = item.img_url;
+        img.alt = item.title || 'item';
+        img.loading = 'lazy';
+
+        const body = document.createElement('div');
+        body.className = 'tile-body';
+        const title = document.createElement('span');
+        title.textContent = item.title || 'untitled';
+        const brand = document.createElement('span');
+        brand.textContent = item.brand || '';
+        body.append(title, brand);
+
+        tile.append(img, body);
+        return tile;
+    }
+
+    function showMoreItems() {
+        const grid = $('item-grid');
+        if (!items.length) {
+            grid.replaceChildren(emptyMessage('no items yet'));
+            $('items-more').hidden = true;
+            return;
+        }
+        const next = items.slice(itemsShown, itemsShown + ITEM_PAGE);
+        grid.append(...next.map(itemTile));
+        itemsShown += next.length;
+        $('items-more').hidden = itemsShown >= items.length;
+    }
+
+    /* ---------- Inspo tab ---------- */
+
+    const LOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="private"><rect x="5" y="11" width="14" height="10" rx="1"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
+
+    async function loadBoards() {
+        const grid = $('board-grid');
+        let query = supabaseClient
+            .from('inspo_boards')
+            .select('id, name, is_private, created_at')
             .eq('user_id', profileUserId)
-            .order('created_at', { ascending: false})
-            .limit(3);
+            .order('created_at', { ascending: true });
+        if (!isOwnProfile()) query = query.eq('is_private', false);
 
-        if (error) { console.error(error); return; }
-
-        if (items.length === 0) {
-            const empty = document.createElement('p');
-            empty.textContent = 'no clothing items yet';
-            empty.style.color = '#666';
-            container.replaceChildren(empty);
+        const { data: boards, error } = await query;
+        if (error) {
+            console.error(error);
+            grid.replaceChildren(emptyMessage('could not load boards'));
+            return;
+        }
+        if (!boards.length) {
+            grid.replaceChildren(emptyMessage('no boards yet'));
             return;
         }
 
-        container.replaceChildren(...items.map((item) => makeCard(item, 'clothing_item')));
-    }
+        const { data: saves, error: savesError } = await supabaseClient
+            .from('inspo_saves')
+            .select('board_id, created_at, inspo_board(image_url)')
+            .in('board_id', boards.map((b) => b.id))
+            .order('created_at', { ascending: false });
+        if (savesError) console.error(savesError);
 
-    async function loadBreakdowns() {
-        const breakdownEl = document.getElementById('category-breakdown');
-        const brandsEl = document.getElementById('top-brands');
+        const byBoard = new Map(boards.map((b) => [b.id, []]));
+        (saves || []).forEach((s) => {
+            if (s.inspo_board && byBoard.has(s.board_id)) byBoard.get(s.board_id).push(s.inspo_board.image_url);
+        });
 
-        const { data: items, error } = await supabaseClient
-            .from('clothing_items')
-            .select('category, brand')
-            .eq('user_id', profileUserId);
+        grid.replaceChildren(...boards.map((board) => {
+            const imgs = byBoard.get(board.id) || [];
+            const card = document.createElement('a');
+            card.className = 'board-card';
+            card.href = `inspo.html?board=${encodeURIComponent(board.id)}`;
 
-        if (error) { console.error(error); return; }
+            const cover = document.createElement('div');
+            cover.className = 'board-cover';
+            cover.setAttribute('aria-hidden', 'true');
+            for (let i = 0; i < 4; i++) {
+                const cell = document.createElement('div');
+                if (imgs[i]) cell.style.backgroundImage = cssUrl(imgs[i]);
+                cover.append(cell);
+            }
 
-        if (items.length === 0) {
-            breakdownEl.textContent = 'no items yet';
-            brandsEl.textContent = 'no items yet';
-            return;
-        }
+            const info = document.createElement('div');
+            info.className = 'board-info';
+            const name = document.createElement('span');
+            name.textContent = board.name;
+            const pins = document.createElement('span');
+            pins.className = 'muted';
+            pins.textContent = `${imgs.length} ${imgs.length === 1 ? 'pin' : 'pins'}`;
+            info.append(name, pins);
+            if (board.is_private) info.insertAdjacentHTML('beforeend', LOCK_SVG);
 
-        const categories = tally(items, 'category');
-        const biggest = categories[0][1];
-
-        breakdownEl.replaceChildren(...categories.map(([name, count]) => {
-            const row = document.createElement('div');
-            row.className = 'breakdown-row';
-
-            const label = document.createElement('p');
-            label.className = 'breakdown-label';
-            label.textContent = `${name} ${count}`;
-
-            const bar = document.createElement('div');
-            bar.className = 'breakdown-bar';
-            bar.style.width = `${(count / biggest) * 100}%`;
-
-            row.append(label, bar);
-            return row;
-        }));
-
-        const brands = tally(items, 'brand').slice(0, 3);
-
-        if (brands.length === 0) {
-            brandsEl.textContent = 'no brands added';
-            return;
-        }
-
-        brandsEl.replaceChildren(...brands.map(([name, count], i) => {
-            const line = document.createElement('p');
-            line.className = 'brand-line';
-            line.textContent = `${String(i + 1).padStart(2, '0')} ${name}`;
-            return line;
+            card.append(cover, info);
+            return card;
         }));
     }
 
-    function isOwnProfile() {
-        return !!currentUser && currentUser.id === profileUserId;
+    /* ---------- Tabs ---------- */
+
+    async function showTab(tab, { push = true } = {}) {
+        if (!TABS.includes(tab)) tab = 'overview';
+        document.querySelectorAll('.tab').forEach((btn) => {
+            btn.setAttribute('aria-selected', String(btn.dataset.tab === tab));
+            btn.tabIndex = btn.dataset.tab === tab ? 0 : -1;
+        });
+        TABS.forEach((t) => { $(`panel-${t}`).hidden = t !== tab; });
+
+        if (push) {
+            const params = new URLSearchParams(location.search);
+            if (tab === 'overview') params.delete('tab'); else params.set('tab', tab);
+            const qs = params.toString();
+            history.replaceState(null, '', qs ? `profile.html?${qs}` : 'profile.html');
+        }
+
+        if (loadedTabs.has(tab)) return;
+        loadedTabs.add(tab);
+        if (tab === 'outfits') await Promise.all([loadFeatured(), loadOutfitPage()]);
+        if (tab === 'klozet') showMoreItems();
+        if (tab === 'inspo') await loadBoards();
     }
 
-    async function initProfile(){
+    document.querySelectorAll('.tab').forEach((btn) => {
+        btn.addEventListener('click', () => showTab(btn.dataset.tab));
+        btn.addEventListener('keydown', (event) => {
+            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+            const i = TABS.indexOf(btn.dataset.tab);
+            const next = TABS[(i + (event.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+            showTab(next);
+            $(`tab-${next}`).focus();
+        });
+    });
+    $('outfits-more').addEventListener('click', loadOutfitPage);
+    $('items-more').addEventListener('click', showMoreItems);
+
+    /* ---------- Start ---------- */
+
+    async function initProfile() {
         currentUser = await getSignedInUser();
-        const requestedId = new URLSearchParams(window.location.search).get('id');
-        profileUserId = requestedId || currentUser?.id;
+        const params = new URLSearchParams(location.search);
+        profileUserId = params.get('id') || currentUser?.id;
 
         // No ?id= and not signed in: nothing to show, so ask them to log in.
-        if(!profileUserId){
-            document.getElementById("profile-login-prompt").hidden = false;
-            document.getElementById("profile-content").hidden = true;
+        if (!profileUserId) {
+            $('profile-login-prompt').hidden = false;
+            $('profile-content').hidden = true;
             return;
-        }
-
-        // Edit button and "view all" links only make sense on your own profile.
-        if (isOwnProfile()) {
-            document.getElementById('edit-profile-btn').hidden = false;
-            document.querySelectorAll('.own-only').forEach((el) => { el.hidden = false; });
         }
 
         if (!await loadProfile()) return;
-        await loadStats();
-        await loadFeatured();
-        await loadRecent();
-        await loadCloset();
-        await loadBreakdowns();
+        renderHeaderActions();
+        setUpWall();
+
+        // The klozet tab also needs the items, so they load before any tab opens.
+        await Promise.all([
+            loadItems(),
+            loadCounts(),
+            loadFollowState(),
+            loadWall()
+        ]);
+        renderStats();
+        renderBreakdown();
+        renderDna();
+
+        loadedTabs.add('overview');
+        showTab(params.get('tab') || 'overview', { push: false });
     }
+
     initProfile();
 </script>
+</body>
 </html>

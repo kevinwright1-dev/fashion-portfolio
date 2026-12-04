@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Outfits</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
     <script src="https://unpkg.com/@supabase/supabase-js@2.45.4"></script>
     <script src="config.js"></script>
     <script src="session.js"></script>
@@ -905,12 +905,24 @@
                 el.hidden = !currentUser;
             });
             // outfits.html?who=mine (linked from the home dashboard) starts on the "mine" filter
-            const startWho = new URLSearchParams(location.search).get('who');
+            const params = new URLSearchParams(location.search);
+            const startWho = params.get('who');
             if (startWho === 'mine' && currentUser) {
                 view.who = 'mine';
                 whoButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.who === 'mine')));
             }
-            loadOutfits();
+            await loadOutfits();
+
+            // outfits.html?outfit=<id> (linked from profile cards) opens that outfit straight away
+            const startOutfit = params.get('outfit');
+            if (startOutfit) {
+                if (!outfits.has(startOutfit)) {
+                    const { data, error } = await supabaseClient.from('outfits').select('*').eq('id', startOutfit).maybeSingle();
+                    if (error) console.error(error);
+                    if (data) outfits.set(String(data.id), data);
+                }
+                openModal(startOutfit, null);
+            }
         })();
     </script>
 </body>
