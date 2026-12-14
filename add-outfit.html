@@ -77,19 +77,278 @@
             color: #999;
         }
 
-        .photo-drop img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            background: #0a0a0a;
+        /* Once a photo is chosen the box takes the photo's own shape (no empty bars
+           around it), so a dot at 30% across the box is 30% across the photo. */
+        .photo-drop.has-image {
+            height: auto;
+            border-style: solid;
         }
 
         .photo-drop.has-image .photo-drop-text,
         .photo-drop.has-image .photo-drop-hint,
         .photo-drop.has-image svg {
-            visibility: hidden;
+            display: none;
+        }
+
+        .photo-frame {
+            position: relative;
+            display: block;
+            width: 100%;
+            line-height: 0;
+        }
+
+        .photo-frame[hidden] {
+            display: none;
+        }
+
+        .photo-frame img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* Waiting for a tap: the photo places a dot instead of opening the file picker */
+        .photo-drop.is-placing {
+            border-color: #fff;
+            cursor: crosshair;
+        }
+
+        .photo-dot {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid #fff;
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            font-size: 12px;
+            line-height: 1;
+            transform: translate(-50%, -50%);   /* centre the dot on the spot that was tapped */
+            pointer-events: none;               /* taps go through to the photo */
+        }
+
+        .photo-dot.is-active {
+            background: #fff;
+            color: #000;
+        }
+
+        .place-hint {
+            margin: -12px 0 0;
+            font-size: 12px;
+            color: #fff;
+        }
+
+        .place-hint[hidden] {
+            display: none;
+        }
+
+        /* Pieces section */
+        .picked-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .picked-list:empty {
+            display: none;
+        }
+
+        .picked-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            border: 1px solid #222;
+        }
+
+        .picked-row.is-placing {
+            border-color: #fff;
+        }
+
+        .piece-num {
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1px solid #fff;
+            font-size: 11px;
+        }
+
+        .piece-thumb {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            background: #151515;
+        }
+
+        .piece-text {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+        }
+
+        .piece-text span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .piece-sub {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .text-btn {
+            flex: none;
+            min-height: 36px;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            color: #a0a0a0;
+            font-size: 12px;
+            letter-spacing: normal;
+            cursor: pointer;
+        }
+
+        .text-btn:hover {
+            background: transparent;
+            color: #fff;
+        }
+
+        .closet-picker {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-top: 24px;
+            border-top: 1px solid #222;
+        }
+
+        .picked-list:empty + .closet-picker {
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 20px;
+        }
+
+        .option {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid transparent;
+            color: #999;
+            font-size: 14px;
+            letter-spacing: normal;
+            text-transform: lowercase;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: transparent;
+            color: #fff;
+        }
+
+        .option[aria-pressed="true"] {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+
+        .closet-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            max-height: 460px;     /* big closets scroll inside the box */
+            overflow-y: auto;
+        }
+
+        .closet-pick {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            background: transparent;
+            border: 1px solid #222;
+            color: #fff;
+            text-align: left;
+            text-transform: none;
+            letter-spacing: normal;
+            cursor: pointer;
+        }
+
+        .closet-pick:hover {
+            background: transparent;
+            border-color: #666;
+        }
+
+        .closet-pick[aria-pressed="true"] {
+            border-color: #fff;
+        }
+
+        .closet-pick img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: #151515;
+        }
+
+        .closet-pick .pick-text {
+            display: flex;
+            flex-direction: column;
+            padding: 6px 8px;
+            font-size: 12px;
+        }
+
+        .closet-pick .pick-text span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .closet-pick .pick-num {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            color: #000;
+            font-size: 11px;
+        }
+
+        .closet-note {
+            margin: 0;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .closet-note:empty {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .closet-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         /* Bordered sections */
@@ -152,6 +411,7 @@
         }
 
         .add-item-form input[type="text"],
+        .add-item-form input[type="search"],
         .add-item-form input[type="number"],
         .add-item-form input[type="date"],
         .add-item-form textarea {
@@ -260,8 +520,44 @@
                 <span class="photo-drop-text">add photo</span>
                 <span class="photo-drop-hint">png, jpg, gif, webp · 5 MB</span>
                 <input class="sr-only" type="file" id="image" name="image" accept="image/gif, image/jpeg, image/png, image/webp" required>
-                <img id="photo-preview" alt="" hidden>
+                <!-- The photo and its numbered dots share one box, so dot positions line up with the photo -->
+                <span class="photo-frame" id="photo-frame" hidden>
+                    <img id="photo-preview" alt="">
+                    <span id="photo-dots" aria-hidden="true"></span>
+                </span>
             </label>
+            <p class="place-hint" id="place-hint" hidden>
+                <span id="place-hint-text"></span>
+                <button type="button" class="text-btn" id="skip-place" style="margin-left: 12px;">skip</button>
+            </p>
+
+            <section class="add-item-section" aria-labelledby="pieces-heading">
+                <div class="add-item-section-head">
+                    <h2 id="pieces-heading">Pieces <span id="pieces-count"></span></h2>
+                    <span class="add-item-optional">optional</span>
+                </div>
+
+                <div class="picked-list" id="picked-list"></div>
+
+                <div class="closet-picker">
+                    <span class="field-label">Add from your klozet</span>
+                    <label class="field">
+                        <span class="sr-only">Search your klozet</span>
+                        <input type="search" id="closet-search" placeholder="search your klozet" autocomplete="off">
+                    </label>
+                    <div class="options" id="category-options" role="group" aria-label="Category">
+                        <button type="button" class="option" data-value="all" aria-pressed="true">All</button>
+                        <button type="button" class="option" data-value="tops" aria-pressed="false">Tops</button>
+                        <button type="button" class="option" data-value="bottoms" aria-pressed="false">Bottoms</button>
+                        <button type="button" class="option" data-value="outwear" aria-pressed="false">Outerwear</button>
+                        <button type="button" class="option" data-value="shoes" aria-pressed="false">Shoes</button>
+                        <button type="button" class="option" data-value="accessories" aria-pressed="false">Accessories</button>
+                        <button type="button" class="option" data-value="other" aria-pressed="false">Other</button>
+                    </div>
+                    <div class="closet-grid" id="closet-grid"></div>
+                    <p class="closet-note" id="closet-note">loading your klozet…</p>
+                </div>
+            </section>
 
             <section class="add-item-section" aria-labelledby="basics-heading">
                 <h2 id="basics-heading">Basics</h2>
@@ -323,9 +619,13 @@
         const photoDrop = document.getElementById('photo-drop');
         const photoPreview = document.getElementById('photo-preview');
         const wornOnInput = document.getElementById('worn-on');
+        const photoFrame = document.getElementById('photo-frame');
 
         let currentUser = null;
-        requireUser().then((user) => { currentUser = user; });
+        requireUser().then((user) => {
+            currentUser = user;
+            if (user) loadCloset();
+        });
 
         const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
         const EXT_BY_TYPE = {
@@ -348,16 +648,22 @@
         let previewUrl = null;
         function showPreview(file) {
             if (previewUrl) URL.revokeObjectURL(previewUrl);
+            // Dots were placed on the old photo, so a new photo starts with none.
+            picked.forEach((piece) => { piece.x = null; piece.y = null; });
+            placingId = null;
+
             if (!file || !EXT_BY_TYPE[file.type]) {
                 previewUrl = null;
-                photoPreview.hidden = true;
+                photoFrame.hidden = true;
                 photoDrop.classList.remove('has-image');
+                renderPieces();
                 return;
             }
             previewUrl = URL.createObjectURL(file);
             photoPreview.src = previewUrl;
-            photoPreview.hidden = false;
+            photoFrame.hidden = false;
             photoDrop.classList.add('has-image');
+            renderPieces();
         }
 
         imageInput.addEventListener('change', () => showPreview(imageInput.files[0]));
@@ -376,6 +682,278 @@
             transfer.items.add(file);
             imageInput.files = transfer.files;
             showPreview(file);
+        });
+
+        // ---------- Pieces: tag closet items in the outfit ----------
+
+        const MAX_PIECES = 20;
+        const piecesCount = document.getElementById('pieces-count');
+        const pickedList = document.getElementById('picked-list');
+        const closetGrid = document.getElementById('closet-grid');
+        const closetNote = document.getElementById('closet-note');
+        const closetSearch = document.getElementById('closet-search');
+        const categoryButtons = document.querySelectorAll('#category-options .option');
+        const photoDots = document.getElementById('photo-dots');
+        const placeHint = document.getElementById('place-hint');
+        const placeHintText = document.getElementById('place-hint-text');
+
+        let closetItems = [];   // the signed-in user's clothing_items rows
+        // The tagged pieces, in order: picked[0] is dot 1. x / y are where its dot sits,
+        // in percent of the photo's width / height, or null when it has no dot.
+        let picked = [];
+        let placingId = null;   // id of the piece waiting for a tap on the photo
+        const pieceFilter = { q: '', category: 'all' };
+
+        async function loadCloset() {
+            const { data, error } = await supabaseClient
+                .from('clothing_items')
+                .select('id, title, brand, category, img_url')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading closet:', error);
+                closetNote.textContent = 'Could not load your klozet.';
+                return;
+            }
+            closetItems = data;
+            renderPieces();
+        }
+
+        const findItem = (id) => closetItems.find((item) => String(item.id) === String(id));
+        const findPiece = (id) => picked.find((piece) => String(piece.item.id) === String(id));
+        const hasPhoto = () => !photoFrame.hidden;
+
+        function makeImg(src, className) {
+            const img = document.createElement('img');
+            img.className = className;
+            img.src = src || '';
+            img.alt = '';           // the title next to it already says what it is
+            img.loading = 'lazy';
+            return img;
+        }
+
+        // Draw everything that depends on `picked`. Called after every change.
+        function renderPieces() {
+            piecesCount.textContent = picked.length ? `(${picked.length})` : '';
+            renderPickedList();
+            renderClosetGrid();
+            renderDots();
+
+            const placing = placingId ? findPiece(placingId) : null;
+            placeHint.hidden = !placing;
+            if (placing) placeHintText.textContent = `tap the photo where your ${placing.item.title} is`;
+            photoDrop.classList.toggle('is-placing', Boolean(placing));
+        }
+
+        function renderPickedList() {
+            const rows = picked.map((piece, index) => {
+                const { item } = piece;
+                const row = document.createElement('div');
+                row.className = 'picked-row';
+                if (String(item.id) === String(placingId)) row.classList.add('is-placing');
+
+                const num = document.createElement('span');
+                num.className = 'piece-num';
+                num.textContent = index + 1;
+
+                const text = document.createElement('span');
+                text.className = 'piece-text';
+                const title = document.createElement('span');
+                title.textContent = item.title || 'untitled';
+                const sub = document.createElement('span');
+                sub.className = 'piece-sub';
+                // "outwear" is how the category is saved; show the real word
+                const category = item.category === 'outwear' ? 'outerwear' : item.category;
+                sub.textContent = [item.brand, category].filter(Boolean).join(' / ');
+                text.append(title, sub);
+
+                row.append(num, makeImg(item.img_url, 'piece-thumb'), text);
+
+                // The dot button only makes sense once there is a photo to put it on
+                if (hasPhoto()) {
+                    const place = document.createElement('button');
+                    place.type = 'button';
+                    place.className = 'text-btn';
+                    place.dataset.action = 'place';
+                    place.dataset.id = item.id;
+                    if (String(item.id) === String(placingId)) place.textContent = 'placing…';
+                    else place.textContent = piece.x === null ? 'place on photo' : 'move dot';
+                    row.appendChild(place);
+                }
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'text-btn';
+                remove.dataset.action = 'remove';
+                remove.dataset.id = item.id;
+                remove.textContent = 'remove';
+                remove.setAttribute('aria-label', `Remove ${item.title || 'piece'}`);
+                row.appendChild(remove);
+
+                return row;
+            });
+            pickedList.replaceChildren(...rows);
+        }
+
+        function renderClosetGrid() {
+            const q = pieceFilter.q.toLowerCase();
+            const shown = closetItems.filter((item) => {
+                if (pieceFilter.category !== 'all' && item.category !== pieceFilter.category) return false;
+                if (!q) return true;
+                return `${item.title || ''} ${item.brand || ''}`.toLowerCase().includes(q);
+            });
+
+            const cards = shown.map((item) => {
+                const index = picked.findIndex((piece) => String(piece.item.id) === String(item.id));
+                const isPicked = index > -1;
+
+                const button = document.createElement('button');
+                button.type = 'button';   // without this, clicking an item would submit the form
+                button.className = 'closet-pick';
+                button.dataset.id = item.id;
+                button.setAttribute('aria-pressed', String(isPicked));
+
+                const text = document.createElement('span');
+                text.className = 'pick-text';
+                const title = document.createElement('span');
+                title.textContent = item.title || 'untitled';
+                const brand = document.createElement('span');
+                brand.className = 'piece-sub';
+                brand.textContent = item.brand || item.category || '';
+                text.append(title, brand);
+
+                button.append(makeImg(item.img_url, ''), text);
+
+                if (isPicked) {
+                    const num = document.createElement('span');
+                    num.className = 'pick-num';
+                    num.textContent = index + 1;
+                    num.setAttribute('aria-hidden', 'true');
+                    button.appendChild(num);
+                }
+                return button;
+            });
+            closetGrid.replaceChildren(...cards);
+
+            if (!closetItems.length) {
+                closetNote.replaceChildren('Your klozet is empty. ');
+                const link = document.createElement('a');
+                link.href = 'add_item.html';
+                link.textContent = 'add an item';
+                closetNote.appendChild(link);
+            } else if (!shown.length) {
+                closetNote.textContent = 'Nothing in your klozet matches.';
+            } else {
+                closetNote.textContent = '';
+            }
+        }
+
+        function renderDots() {
+            const dots = [];
+            picked.forEach((piece, index) => {
+                if (piece.x === null) return;
+                const dot = document.createElement('span');
+                dot.className = 'photo-dot';
+                if (String(piece.item.id) === String(placingId)) dot.classList.add('is-active');
+                dot.style.left = `${piece.x}%`;
+                dot.style.top = `${piece.y}%`;
+                dot.textContent = index + 1;
+                dots.push(dot);
+            });
+            photoDots.replaceChildren(...dots);
+        }
+
+        function togglePiece(id) {
+            const existing = findPiece(id);
+            if (existing) {
+                removePiece(id);
+                return;
+            }
+            if (picked.length >= MAX_PIECES) {
+                setStatus(`You can tag up to ${MAX_PIECES} pieces.`);
+                return;
+            }
+            const item = findItem(id);
+            if (!item) return;
+            picked.push({ item, x: null, y: null });
+            // Go straight to placing its dot when there is a photo (they can skip)
+            placingId = hasPhoto() ? item.id : null;
+            setStatus('');
+            renderPieces();
+        }
+
+        function removePiece(id) {
+            picked = picked.filter((piece) => String(piece.item.id) !== String(id));
+            if (String(placingId) === String(id)) placingId = null;
+            renderPieces();   // the numbers after it move up by one
+        }
+
+        // One listener for the whole grid instead of one per item ("event delegation")
+        closetGrid.addEventListener('click', (event) => {
+            const button = event.target.closest('.closet-pick');
+            if (button) togglePiece(button.dataset.id);
+        });
+
+        pickedList.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-action]');
+            if (!button) return;
+            if (button.dataset.action === 'remove') removePiece(button.dataset.id);
+            if (button.dataset.action === 'place') {
+                placingId = button.dataset.id;
+                renderPieces();
+                photoDrop.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        document.getElementById('skip-place').addEventListener('click', () => {
+            placingId = null;
+            renderPieces();
+        });
+
+        closetSearch.addEventListener('input', () => {
+            pieceFilter.q = closetSearch.value.trim();
+            renderClosetGrid();
+        });
+
+        // Enter in the search box would submit the whole form
+        closetSearch.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') event.preventDefault();
+        });
+
+        categoryButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                pieceFilter.category = btn.dataset.value;
+                categoryButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+                renderClosetGrid();
+            });
+        });
+
+        // Tapping the photo while placing drops the dot there. The photo sits inside the
+        // <label> for the file input, so preventDefault() stops it opening the file picker.
+        photoDrop.addEventListener('click', (event) => {
+            if (!placingId || !hasPhoto()) return;
+            event.preventDefault();
+
+            const box = photoPreview.getBoundingClientRect();
+            const x = ((event.clientX - box.left) / box.width) * 100;
+            const y = ((event.clientY - box.top) / box.height) * 100;
+            if (x < 0 || x > 100 || y < 0 || y > 100) return;   // tapped the border, not the photo
+
+            const piece = findPiece(placingId);
+            if (piece) {
+                piece.x = Math.round(x * 10) / 10;   // one decimal is plenty
+                piece.y = Math.round(y * 10) / 10;
+            }
+            placingId = null;
+            renderPieces();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && placingId) {
+                placingId = null;
+                renderPieces();
+            }
         });
 
         async function getImageSize(file) {
@@ -447,7 +1025,8 @@
                     .from('outfit_img')
                     .getPublicUrl(uploadData.path);
 
-                const { error: insertError } = await supabaseClient.from('outfits').insert([{
+                // .select('id').single() makes Supabase send back the new row, so we know its id
+                const { data: newOutfit, error: insertError } = await supabaseClient.from('outfits').insert([{
                     title,
                     location: location || null,
                     description: description || null,
@@ -457,10 +1036,34 @@
                     width,
                     height,
                     user_id: currentUser.id
-                }]);
+                }]).select('id').single();
                 if (insertError) throw insertError;
 
-                window.location.href = 'outfits.html';
+                // Then save the tags: one outfit_items row per piece, all in one request
+                if (picked.length) {
+                    const tagRows = picked.map((piece, index) => ({
+                        outfit_id: newOutfit.id,
+                        clothing_item_id: piece.item.id,
+                        position: index + 1,
+                        pos_x: piece.x,
+                        pos_y: piece.y
+                    }));
+                    const { error: tagError } = await supabaseClient.from('outfit_items').insert(tagRows);
+                    if (tagError) {
+                        // The outfit itself is saved. Leave the button off so a second
+                        // click can't post the same outfit twice.
+                        console.error('Error saving pieces:', tagError);
+                        statusEl.classList.remove('is-info');
+                        statusEl.replaceChildren('Your outfit posted, but the pieces didn\'t save. ');
+                        const link = document.createElement('a');
+                        link.href = `outfits.html?outfit=${encodeURIComponent(newOutfit.id)}`;
+                        link.textContent = 'see your outfit';
+                        statusEl.appendChild(link);
+                        return;
+                    }
+                }
+
+                window.location.href = `outfits.html?outfit=${encodeURIComponent(newOutfit.id)}`;
             } catch (error) {
                 console.error('Error adding outfit:', error);
                 setStatus('There was an error adding the outfit. Please try again.');

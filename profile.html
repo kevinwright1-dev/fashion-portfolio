@@ -365,6 +365,45 @@
             gap: 1rem;
         }
         .card-grid.items { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+        #top-panel[hidden] { display: none; }
+        .top-strip {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.6rem;
+        }
+        .top-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 0;
+            color: #fff;
+            text-decoration: none;
+        }
+        .top-item-media { position: relative; }
+        .top-item img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+            background: #1d1d1d;
+            border: 1px solid #222;
+        }
+        .top-rank {
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            font-size: 0.7rem;
+        }
+        .top-item-text {
+            font-size: 0.7rem;
+            color: #9a9a9a;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        @media (max-width: 600px) {
+            .top-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
         .tile {
             display: flex;
             flex-direction: column;
@@ -560,13 +599,12 @@
 
         <!-- KLOZET -->
         <div class="tab-panel" id="panel-klozet" role="tabpanel" aria-labelledby="tab-klozet" hidden>
-            <!-- TOP 10: stashed until outfit tagging is done. The 10 items used most in outfits (from outfit_items),
-                 shown as a strip of squares above the grid.
-            <section class="panel" aria-labelledby="top-title">
+            <!-- TOP 10: the 10 items worn in the most outfits (counted from outfit_items).
+                 Stays hidden until at least one item has been tagged. -->
+            <section class="panel" id="top-panel" aria-labelledby="top-title" hidden>
                 <h2 id="top-title">top 10</h2>
-                <div id="top-items"></div>
+                <div class="top-strip" id="top-items"></div>
             </section>
-            END TOP 10 -->
             <div class="card-grid items" id="item-grid"></div>
             <button type="button" class="site-btn load-more" id="items-more" hidden>load more</button>
         </div>
@@ -1132,6 +1170,54 @@
         $('items-more').hidden = itemsShown >= items.length;
     }
 
+    // Top 10: count how many outfits each of this person's items is tagged in.
+    // "clothing_items!inner(user_id)" joins each tag to its item and keeps only tags
+    // whose item belongs to this profile (the .eq on the joined column does the filtering).
+    async function loadTopItems() {
+        const { data, error } = await supabaseClient
+            .from('outfit_items')
+            .select('clothing_item_id, clothing_items!inner(user_id)')
+            .eq('clothing_items.user_id', profileUserId);
+        if (error) { console.error(error); return; }
+        if (!data.length) return;   // nothing tagged yet: the panel stays hidden
+
+        const counts = new Map();   // item id -> number of outfits
+        data.forEach((tag) => counts.set(tag.clothing_item_id, (counts.get(tag.clothing_item_id) || 0) + 1));
+
+        const top = items
+            .filter((item) => counts.has(item.id))
+            .sort((a, b) => counts.get(b.id) - counts.get(a.id))
+            .slice(0, 10);
+        if (!top.length) return;
+
+        const tiles = top.map((item, index) => {
+            const tile = document.createElement(isOwnProfile() ? 'a' : 'div');
+            tile.className = 'top-item';
+            if (isOwnProfile()) tile.href = 'closet.html';
+
+            const media = document.createElement('div');
+            media.className = 'top-item-media';
+            const img = document.createElement('img');
+            img.src = item.img_url;
+            img.alt = '';
+            img.loading = 'lazy';
+            const rank = document.createElement('span');
+            rank.className = 'top-rank';
+            rank.textContent = index + 1;
+            media.append(img, rank);
+
+            const n = counts.get(item.id);
+            const text = document.createElement('span');
+            text.className = 'top-item-text';
+            text.textContent = `${item.title || 'untitled'} / ${n} ${n === 1 ? 'outfit' : 'outfits'}`;
+
+            tile.append(media, text);
+            return tile;
+        });
+        $('top-items').replaceChildren(...tiles);
+        $('top-panel').hidden = false;
+    }
+
     /* ---------- Inspo tab ---------- */
 
     const LOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="private"><rect x="5" y="11" width="14" height="10" rx="1"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
@@ -1218,7 +1304,7 @@
         if (loadedTabs.has(tab)) return;
         loadedTabs.add(tab);
         if (tab === 'outfits') await Promise.all([loadFeatured(), loadOutfitPage()]);
-        if (tab === 'klozet') showMoreItems();
+        if (tab === 'klozet') { showMoreItems(); loadTopItems(); }
         if (tab === 'inspo') await loadBoards();
     }
 

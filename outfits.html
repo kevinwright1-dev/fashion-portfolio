@@ -355,6 +355,233 @@
         .modal-upvote {
             min-height: 44px;
         }
+
+        /* ---------- Tagged pieces ---------- */
+
+        .card-media {
+            position: relative;
+        }
+
+        .pieces-badge {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            padding: 2px 8px;
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid #fff;
+            color: #fff;
+            font-size: 11px;
+        }
+
+        .media-switch {
+            display: flex;
+            gap: 24px;
+            padding: 8px 20px;
+            border-bottom: 1px solid #222;
+        }
+
+        .media-tab {
+            min-height: 36px;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid transparent;
+            color: #8f8f8f;
+            font-size: 13px;
+        }
+
+        .media-tab:hover {
+            background: transparent;
+            color: #fff;
+        }
+
+        .media-tab[aria-pressed="true"] {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+
+        /* The photo keeps its own shape (no object-fit bars), centred in the column */
+        .modal-media .photo-frame {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .modal-media .photo-frame[hidden],
+        .pieces-view[hidden],
+        .dot-tip[hidden] {
+            display: none;
+        }
+
+        .modal-media .photo-frame img {
+            width: auto;
+            max-width: 100%;
+            object-fit: initial;
+        }
+
+        /* Sized to exactly cover the photo by syncLayer() */
+        .dot-layer {
+            position: absolute;
+        }
+
+        .tag-dot {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid #fff;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            font-size: 12px;
+            letter-spacing: 0;
+            transform: translate(-50%, -50%);
+        }
+
+        .tag-dot:hover,
+        .tag-dot.is-active {
+            background: #fff;
+            color: #000;
+        }
+
+        .dot-tip {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            padding: 6px 10px;
+            background: #0a0a0a;
+            border: 1px solid #fff;
+            font-size: 13px;
+            white-space: nowrap;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .dot-hint {
+            position: absolute;
+            left: 12px;
+            bottom: 12px;
+            padding: 4px 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #a0a0a0;
+            font-size: 11px;
+        }
+
+        .pieces-view {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            padding: 20px;
+        }
+
+        .piece-card {
+            border: 1px solid #222;
+            background: #111;
+        }
+
+        .piece-card-media {
+            position: relative;
+        }
+
+        .piece-card-media img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            max-height: none;
+            object-fit: cover;
+        }
+
+        .piece-card-media .piece-num {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .piece-card-text {
+            display: flex;
+            flex-direction: column;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .modal-pieces {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .piece-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 8px;
+            background: transparent;
+            border: 1px solid #222;
+            color: #fff;
+            text-align: left;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        .piece-row:hover {
+            background: transparent;
+            border-color: #555;
+        }
+
+        .piece-row[aria-pressed="true"] {
+            border-color: #fff;
+        }
+
+        .piece-num {
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1px solid #fff;
+            color: #fff;
+            font-size: 11px;
+        }
+
+        .piece-thumb {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            background: #151515;
+        }
+
+        .piece-text {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+        }
+
+        .piece-text span,
+        .piece-card-text span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .piece-sub,
+        .piece-worn {
+            font-size: 11px;
+            color: #a0a0a0;
+        }
+
+        .piece-worn {
+            flex: none;
+        }
     </style>
 </head>
 <body>
@@ -498,10 +725,27 @@
 
         // ---------- Loading ----------
 
+        // Every outfit comes with its tags, and each tag with the closet item it points to.
+        // Supabase follows the foreign keys: outfits -> outfit_items -> clothing_items.
+        const OUTFIT_SELECT = '*, outfit_items(position, pos_x, pos_y, clothing_items(id, title, brand, category, img_url))';
+
+        // The tagged pieces of an outfit, in dot order. A tag whose item can't be read is skipped.
+        function getPieces(outfit) {
+            return (outfit.outfit_items || [])
+                .filter((tag) => tag.clothing_items)
+                .sort((a, b) => a.position - b.position)
+                .map((tag, index) => ({
+                    n: index + 1,
+                    item: tag.clothing_items,
+                    x: tag.pos_x,   // null when the piece has no dot on the photo
+                    y: tag.pos_y
+                }));
+        }
+
         function buildQuery() {
             let query = supabaseClient
                 .from('outfits')
-                .select('*', { count: 'exact' });
+                .select(OUTFIT_SELECT, { count: 'exact' });
 
             if (view.who === 'mine' && currentUser) {
                 query = query.eq('user_id', currentUser.id);
@@ -650,11 +894,17 @@
             img.alt = outfit.title || 'Outfit photo';
             img.loading = 'lazy';
 
-            // TAGGING: when outfit_items is ready, overlay the first 3 tagged piece photos
-            // and an "N pieces" badge on the photo here, e.g.
-            // const badge = document.createElement('span');
-            // badge.className = 'pieces-badge';
-            // badge.textContent = `${outfit.outfit_items.length} pieces`;
+            // The photo sits in its own box so the "N pieces" badge can sit on top of it
+            const media = document.createElement('div');
+            media.className = 'card-media';
+            media.appendChild(img);
+            const pieceCount = getPieces(outfit).length;
+            if (pieceCount) {
+                const badge = document.createElement('span');
+                badge.className = 'pieces-badge';
+                badge.textContent = `${pieceCount} ${pieceCount === 1 ? 'piece' : 'pieces'}`;
+                media.appendChild(badge);
+            }
 
             const body = document.createElement('div');
             body.className = 'card-body';
@@ -679,7 +929,7 @@
             }
 
             body.append(title, meta, foot);
-            card.append(img, body);
+            card.append(media, body);
             return card;
         }
 
@@ -756,10 +1006,11 @@
             const img = document.createElement('img');
             img.src = outfit.img_url;
             img.alt = outfit.title || 'Outfit photo';
-            media.appendChild(img);
 
-            // TAGGING: when outfit_items is ready, add a "photo / pieces" switch above the photo,
-            // numbered dots on the photo (x / y stored per tag), and a pieces grid view.
+            // With tags: photo / pieces switch, dots on the photo, pieces list. Without: just the photo.
+            const tagging = getPieces(outfit).length ? buildTagging(outfit, img) : null;
+            if (tagging) media.append(...tagging.mediaParts);
+            else media.appendChild(img);
 
             const copy = document.createElement('div');
             copy.className = 'modal-copy';
@@ -797,8 +1048,7 @@
                 copy.appendChild(description);
             }
 
-            // TAGGING: "pieces in this fit (N)" list goes here: one row per tagged closet item
-            // (number, photo, title, brand · category), each linking to the item.
+            if (tagging) copy.appendChild(tagging.list);
 
             const upvoteButton = makeUpvoteButton(outfit, 'modal-upvote');
             upvoteButton.addEventListener('click', () => addOutfitUpvote(outfit, upvoteButton));
@@ -815,7 +1065,168 @@
             closeModalBtn.focus();
         }
 
+        // ---------- Tagged pieces in the modal ----------
+
+        let stopTagging = null;   // cleans up the open modal's resize watcher
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function pieceImg(item, className) {
+            const img = el('img', className);
+            img.src = item.img_url || '';
+            img.alt = '';         // the title beside it already names the piece
+            img.loading = 'lazy';
+            return img;
+        }
+
+        // "brand / category". "outwear" is how the category is saved; show the real word.
+        const pieceSub = (item) => [item.brand, item.category === 'outwear' ? 'outerwear' : item.category]
+            .filter(Boolean).join(' / ');
+
+        // Builds the switch, the photo with dots, the pieces grid and the list beside the photo.
+        // Returns the parts; openModal puts them in place.
+        function buildTagging(outfit, img) {
+            if (stopTagging) stopTagging();   // a modal opened straight over another one
+            const pieces = getPieces(outfit);
+            let active = null;   // number of the highlighted piece
+
+            // photo / pieces switch
+            const switcher = el('div', 'media-switch');
+            const photoTab = el('button', 'media-tab', 'photo');
+            const piecesTab = el('button', 'media-tab', 'pieces');
+            [photoTab, piecesTab].forEach((b) => { b.type = 'button'; });
+            switcher.append(photoTab, piecesTab);
+
+            // Photo + a layer for the dots. The layer is sized to the photo in syncLayer(),
+            // so "30% across" means 30% across the photo, wherever the photo ends up.
+            const frame = el('div', 'photo-frame');
+            const layer = el('div', 'dot-layer');
+            const tip = el('div', 'dot-tip');
+            tip.hidden = true;
+            frame.append(img, layer);
+
+            const dotted = pieces.filter((p) => p.x !== null && p.y !== null);
+            const dots = dotted.map((piece) => {
+                const dot = el('button', 'tag-dot', piece.n);
+                dot.type = 'button';
+                dot.dataset.n = piece.n;
+                dot.style.left = `${piece.x}%`;
+                dot.style.top = `${piece.y}%`;
+                dot.setAttribute('aria-label', `Piece ${piece.n}: ${piece.item.title || 'untitled'}`);
+                return dot;
+            });
+            layer.append(...dots, tip);
+            if (dotted.length) frame.appendChild(el('span', 'dot-hint', 'tap a number to see the piece'));
+
+            function syncLayer() {
+                layer.style.left = `${img.offsetLeft}px`;
+                layer.style.top = `${img.offsetTop}px`;
+                layer.style.width = `${img.offsetWidth}px`;
+                layer.style.height = `${img.offsetHeight}px`;
+            }
+            img.addEventListener('load', syncLayer);
+            const watcher = new ResizeObserver(syncLayer);
+            watcher.observe(img);
+            stopTagging = () => watcher.disconnect();
+
+            // pieces view: a grid of the tagged items
+            const grid = el('div', 'pieces-view');
+            grid.hidden = true;
+            pieces.forEach((piece) => {
+                const card = el('div', 'piece-card');
+                const pic = el('div', 'piece-card-media');
+                pic.append(pieceImg(piece.item, ''), el('span', 'piece-num', piece.n));
+                const text = el('div', 'piece-card-text');
+                text.append(el('span', '', piece.item.title || 'untitled'), el('span', 'piece-sub', pieceSub(piece.item)));
+                card.append(pic, text);
+                grid.appendChild(card);
+            });
+
+            // "pieces in this outfit (N)" list beside the photo
+            const list = el('div', 'modal-pieces');
+            list.appendChild(el('span', 'modal-label', `pieces in this outfit (${pieces.length})`));
+            const rows = pieces.map((piece) => {
+                const row = el('button', 'piece-row');
+                row.type = 'button';
+                row.dataset.n = piece.n;
+                const text = el('span', 'piece-text');
+                text.append(el('span', '', piece.item.title || 'untitled'), el('span', 'piece-sub', pieceSub(piece.item)));
+                const worn = el('span', 'piece-worn');
+                worn.dataset.itemId = piece.item.id;
+                row.append(el('span', 'piece-num', piece.n), pieceImg(piece.item, 'piece-thumb'), text, worn);
+                list.appendChild(row);
+                return row;
+            });
+
+            function showView(name) {
+                frame.hidden = name !== 'photo';
+                grid.hidden = name !== 'pieces';
+                photoTab.setAttribute('aria-pressed', String(name === 'photo'));
+                piecesTab.setAttribute('aria-pressed', String(name === 'pieces'));
+                if (name === 'photo') syncLayer();
+            }
+
+            function setActive(n) {
+                active = active === n ? null : n;   // clicking the same one again turns it off
+                rows.forEach((r) => r.setAttribute('aria-pressed', String(Number(r.dataset.n) === active)));
+                dots.forEach((d) => d.classList.toggle('is-active', Number(d.dataset.n) === active));
+
+                const piece = dotted.find((p) => p.n === active);
+                tip.hidden = !piece;
+                if (!piece) return;
+                showView('photo');
+                tip.replaceChildren(el('span', '', piece.item.title || 'untitled'), el('span', 'piece-sub', pieceSub(piece.item)));
+                // Put the label on whichever side of the dot has more room
+                tip.style.top = `${piece.y}%`;
+                if (piece.x > 55) {
+                    tip.style.left = '';
+                    tip.style.right = `calc(${100 - piece.x}% + 20px)`;
+                } else {
+                    tip.style.right = '';
+                    tip.style.left = `calc(${piece.x}% + 20px)`;
+                }
+            }
+
+            photoTab.addEventListener('click', () => showView('photo'));
+            piecesTab.addEventListener('click', () => showView('pieces'));
+            layer.addEventListener('click', (event) => {
+                const dot = event.target.closest('.tag-dot');
+                if (dot) setActive(Number(dot.dataset.n));
+            });
+            list.addEventListener('click', (event) => {
+                const row = event.target.closest('.piece-row');
+                if (row) setActive(Number(row.dataset.n));
+            });
+
+            showView('photo');
+            fillWornCounts(list, pieces);
+            return { mediaParts: [switcher, frame, grid], list };
+        }
+
+        // "in 6 outfits" on each row: one request counts every tag of these items
+        async function fillWornCounts(list, pieces) {
+            const ids = pieces.map((p) => p.item.id);
+            const { data, error } = await supabaseClient
+                .from('outfit_items')
+                .select('clothing_item_id')
+                .in('clothing_item_id', ids);
+            if (error) { console.error('Error counting outfits:', error); return; }
+
+            const counts = {};
+            data.forEach((tag) => { counts[tag.clothing_item_id] = (counts[tag.clothing_item_id] || 0) + 1; });
+            list.querySelectorAll('.piece-worn').forEach((span) => {
+                const n = counts[span.dataset.itemId] || 0;
+                span.textContent = `in ${n} ${n === 1 ? 'outfit' : 'outfits'}`;
+            });
+        }
+
         function closeModal() {
+            if (stopTagging) { stopTagging(); stopTagging = null; }
             outfitModal.style.display = 'none';
             modalBody.replaceChildren();
             document.body.style.overflow = '';
@@ -917,7 +1328,7 @@
             const startOutfit = params.get('outfit');
             if (startOutfit) {
                 if (!outfits.has(startOutfit)) {
-                    const { data, error } = await supabaseClient.from('outfits').select('*').eq('id', startOutfit).maybeSingle();
+                    const { data, error } = await supabaseClient.from('outfits').select(OUTFIT_SELECT).eq('id', startOutfit).maybeSingle();
                     if (error) console.error(error);
                     if (data) outfits.set(String(data.id), data);
                 }

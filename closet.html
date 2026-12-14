@@ -440,6 +440,45 @@
             font-size: 0.9rem;
         }
 
+        /* Outfits this item is tagged in */
+        .item-worn {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-worn:empty {
+            display: none;
+        }
+
+        .item-worn-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .item-worn-strip a {
+            display: block;
+            border: 1px solid #222;
+        }
+
+        .item-worn-strip a:hover {
+            border-color: #666;
+        }
+
+        .item-worn-strip img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            background: #151515;
+        }
+
+        .item-worn-more {
+            font-size: 12px;
+            color: #999;
+        }
+
         .modal-details {
             margin: 0;
             display: grid;
@@ -1410,12 +1449,61 @@
             keep.focus();
         });
 
-        copy.append(label, title, subline, details, editError, actions);
+        const worn = document.createElement('div');
+        worn.className = 'item-worn';
+        loadWornIn(item, worn);
+
+        copy.append(label, title, subline, details, worn, editError, actions);
         layout.append(media, copy);
         modalBody.replaceChildren(layout);
         closetModal.style.display = 'block';
         document.body.style.overflow = 'hidden';
         closeModalBtn.focus();
+    }
+
+    // "in N outfits" + thumbnails of the outfits this item is tagged in.
+    // Follows the foreign key the other way: outfit_items -> outfits.
+    async function loadWornIn(item, box) {
+        const { data, error } = await supabaseClient
+            .from('outfit_items')
+            .select('outfit_id, outfits(id, title, img_url, created_at)')
+            .eq('clothing_item_id', item.id);
+        if (!box.isConnected) return;   // the popup was closed or switched meanwhile
+        if (error) { console.error('Error loading outfits for item:', error); return; }
+
+        const outfitRows = data
+            .map((tag) => tag.outfits)
+            .filter(Boolean)
+            .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+
+        const heading = document.createElement('span');
+        heading.className = 'modal-label';
+        const n = outfitRows.length;
+        heading.textContent = n ? `in ${n} ${n === 1 ? 'outfit' : 'outfits'}` : 'not in any outfits yet';
+        box.replaceChildren(heading);
+        if (!n) return;
+
+        const strip = document.createElement('div');
+        strip.className = 'item-worn-strip';
+        outfitRows.slice(0, 4).forEach((outfit) => {
+            const link = document.createElement('a');
+            link.href = `outfits.html?outfit=${encodeURIComponent(outfit.id)}`;
+            link.setAttribute('aria-label', outfit.title || 'outfit');
+            const img = document.createElement('img');
+            img.src = outfit.img_url;
+            img.alt = '';
+            img.loading = 'lazy';
+            link.appendChild(img);
+            strip.appendChild(link);
+        });
+        box.appendChild(strip);
+
+        if (n > 4) {
+            const more = document.createElement('span');
+            more.className = 'item-worn-more';
+            more.textContent = `+ ${n - 4} more`;
+            box.appendChild(more);
+        }
     }
 
     // Best effort: remove the photo from storage once its row is gone.
